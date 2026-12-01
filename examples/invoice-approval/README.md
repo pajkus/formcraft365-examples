@@ -30,8 +30,11 @@ A real-world multi-step invoice approval form rebuilt from a legacy SharePoint 2
 | `Approver1Decision` | Choice | `Pending`, `Approved`, `Rejected` |
 | `RejectionReason` | Multi-line text | Required when rejected |
 
-## How to Use
+## How to Run in 5 Minutes
 
-1. Install FormCraft 365 ([instant free Community `.sppkg`](https://formcraft365.com/#start?utm_source=github&utm_medium=example&utm_campaign=invoice_approval)).
-2. Open your Invoices list → **Custom Form** → **Advanced ▾ → JSON**.
-3. Paste [`form-config.json`](form-config.json) and adjust list/library names (`InvoiceDocuments`, `InvoiceTasks`) to match your site.
+1. Download [`formcraft365.sppkg`](https://github.com/pajkus/formcraft365-examples/releases/latest) from GitHub Releases and upload it to your SharePoint App Catalog.
+2. Provision `Invoices`, `InvoiceDocuments`, and `InvoiceTasks` with all columns automatically:
+   ```powershell
+   ..\..\scripts\Deploy-FormCraftExample.ps1 -SiteUrl "https://contoso.sharepoint.com/sites/demo" -Example invoice-approval
+   ```
+3. Open **Invoices** → **Custom Form** → **Advanced ▾ → JSON**, paste [`form-config.json`](form-config.json), and click **Save**.

@@ -12,8 +12,11 @@ A complete multi-tab Purchase Request form built for SharePoint Online with **[F
 - **Quick-Update Approve Button:** Approvers can approve directly from Display mode with a confirmation dialog.
 - **1:N Related Approval Tasks & Documents:** Displays linked approval tasks and quote documents inside the form.
 
-## How to Use
+## How to Run in 5 Minutes
 
-1. Install FormCraft 365 ([instant free Community `.sppkg`](https://formcraft365.com/#start?utm_source=github&utm_medium=example&utm_campaign=purchase_request)).
-2. Open your Purchase Requests list → **Custom Form** → **Advanced ▾ → JSON**.
-3. Import [`form-config.json`](form-config.json) and adjust any column names to match your list.
+1. Download [`formcraft365.sppkg`](https://github.com/pajkus/formcraft365-examples/releases/latest) from GitHub Releases and upload it to your SharePoint App Catalog.
+2. Provision `Purchase requests`, `Approval tasks`, and `Offer documents` with all columns automatically:
+   ```powershell
+   ..\..\scripts\Deploy-FormCraftExample.ps1 -SiteUrl "https://contoso.sharepoint.com/sites/demo" -Example purchase-request
+   ```
+3. Open **Purchase requests** → **Custom Form** → **Advanced ▾ → JSON**, import [`form-config.json`](form-config.json), and click **Save**.
