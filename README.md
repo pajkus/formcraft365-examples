@@ -32,6 +32,7 @@ Real-world **SharePoint Online** form configurations (JSON), 1-command demo prov
 
 | Example | Highlights | Files |
 |---|---|---|
+| **[⭐ Project & Budget Hub (Full Showcase)](examples/project-portfolio/)** | **Full widget palette:** custom blue brand theme, Chevron Stepper, 3 live KPI tiles, **formatted 1:N Tasks** (badges, progress bars, past-due alerts), **inline PDF preview**, Repeating Table with `SUM`, and quick-update buttons | [README (3 screens)](examples/project-portfolio/README.md) · [form-config.json](examples/project-portfolio/form-config.json) |
 | **[Invoice Approval (SP 2013 → Modern SPFx)](examples/invoice-approval/)** | Multi-step approval, **inline PDF invoice preview** next to fields, User Profile manager routing, role-based Approve/Reject buttons, on-save Task creation (0 Power Automate flows, 0 lines of JS) | [README](examples/invoice-approval/README.md) · [form-config.json](examples/invoice-approval/form-config.json) |
 | **[Purchase Request](examples/purchase-request/)** | Process Stepper, **Repeating Table** with VAT & total rollups, KPI tile, 1:N Related Tasks & Documents, quick-approve button in Display mode | [README](examples/purchase-request/README.md) · [form-config.json](examples/purchase-request/form-config.json) |
 | **[IT Helpdesk Ticket](examples/it-helpdesk/)** | Tabbed layout, priority-driven visibility & required rules, SLA warning banner, internal IT-only resolution section, quick-resolve action | [README](examples/it-helpdesk/README.md) · [form-config.json](examples/it-helpdesk/form-config.json) |

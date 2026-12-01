@@ -1,0 +1,445 @@
+{
+  "version": "1.128.0",
+  "listTitle": "Showcase - Projects",
+  "displayLayout": "full",
+  "fullWidthMarginHorizontal": 24,
+  "formDensity": "normal",
+  "theme": {
+    "preset": "corporate-blue",
+    "brandColor": "#0F6CBD",
+    "cornerRadius": "rounded",
+    "sectionStyle": "filled",
+    "headerAccent": true
+  },
+  "commandBarConfig": {
+    "enabled": true,
+    "showBack": true,
+    "showEdit": true,
+    "showSave": true,
+    "showCancel": true,
+    "showPrint": true
+  },
+  "customButtons": [
+    {
+      "id": "btn-advance-stage",
+      "label": "Move to UAT",
+      "icon": "ArrowRight",
+      "appearance": "primary",
+      "placements": ["commandBar"],
+      "showInModes": ["display", "edit"],
+      "writeMode": "quickUpdate",
+      "conditionMatch": "all",
+      "conditions": [
+        { "fieldInternalName": "Stage", "operator": "equals", "value": "Execution" }
+      ],
+      "confirmTitle": "Advance project stage",
+      "confirmMessage": "Move {Title} ({ProjectCode}) from Execution to UAT?",
+      "actions": [
+        { "type": "setValue", "fieldInternalName": "Stage", "value": "UAT" }
+      ]
+    },
+    {
+      "id": "btn-flag-risk",
+      "label": "Flag At Risk",
+      "icon": "Warning",
+      "appearance": "secondary",
+      "placements": ["commandBar"],
+      "showInModes": ["display", "edit"],
+      "writeMode": "quickUpdate",
+      "conditionMatch": "all",
+      "conditions": [
+        { "fieldInternalName": "Health", "operator": "notEquals", "value": "At Risk" }
+      ],
+      "confirmTitle": "Flag project At Risk",
+      "confirmMessage": "Mark {Title} as At Risk and alert the Steering Committee?",
+      "actions": [
+        { "type": "setValue", "fieldInternalName": "Health", "value": "At Risk" }
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "id": "var_open_tasks",
+      "name": "var_open_tasks",
+      "label": "Open project tasks",
+      "kind": "list",
+      "source": {
+        "listId": "00000000-0000-0000-0000-000000000001",
+        "listTitle": "Showcase - Project Tasks"
+      },
+      "filter": {
+        "logicalOperator": "and",
+        "conditions": [
+          { "field": "Project", "operator": "eq", "valueSource": "formField", "formField": "ID" },
+          { "field": "TaskStatus", "operator": "ne", "valueSource": "static", "value": "Completed" }
+        ]
+      },
+      "result": "count",
+      "waitBeforeOpen": false
+    }
+  ],
+  "tabs": [
+    {
+      "id": "tab-overview",
+      "title": "Overview & KPIs",
+      "icon": "Board",
+      "sections": [
+        {
+          "id": "sec-stepper",
+          "title": "Delivery Lifecycle",
+          "columns": 1,
+          "collapsible": false,
+          "fields": [
+            {
+              "internalName": "__stepper_stage",
+              "fieldType": "stepper",
+              "colSpan": 12,
+              "stepperConfig": {
+                "sourceField": "Stage",
+                "title": "Project stage",
+                "shape": "chevron",
+                "orientation": "horizontal",
+                "interactive": true,
+                "confirmStepChange": true,
+                "confirmMessage": "Move project to {step}?",
+                "steps": [
+                  { "id": "st-init", "label": "Initiation", "value": "Initiation" },
+                  { "id": "st-plan", "label": "Planning", "value": "Planning" },
+                  { "id": "st-exec", "label": "Execution", "value": "Execution" },
+                  { "id": "st-uat", "label": "UAT", "value": "UAT" },
+                  { "id": "st-done", "label": "Closed", "value": "Closed" }
+                ]
+              }
+            },
+            {
+              "internalName": "__banner_risk",
+              "fieldType": "banner",
+              "colSpan": 12,
+              "defaultVisible": false,
+              "bannerConfig": {
+                "intent": "warning",
+                "title": "Project flagged At Risk ({ProjectCode})",
+                "content": "There are currently {var:var_open_tasks} open tasks. Review Mitigation Notes before the Steering Committee sync."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sec-kpis",
+          "title": "Executive Metrics",
+          "columns": 3,
+          "collapsible": false,
+          "fields": [
+            {
+              "internalName": "__kpi_budget",
+              "fieldType": "kpi",
+              "colSpan": 4,
+              "kpiConfig": {
+                "mode": "tile",
+                "sourceField": "Budget",
+                "title": "Approved Budget",
+                "unit": "USD",
+                "color": "brand",
+                "subtitle": "FY 2026 allocation"
+              }
+            },
+            {
+              "internalName": "__kpi_spent",
+              "fieldType": "kpi",
+              "colSpan": 4,
+              "kpiConfig": {
+                "mode": "progress",
+                "sourceField": "Spent",
+                "targetSource": "field",
+                "targetField": "Budget",
+                "title": "Spent vs. Budget",
+                "unit": "USD",
+                "color": "warning",
+                "subtitle": "Remaining: {RemainingBudget} USD"
+              }
+            },
+            {
+              "internalName": "__kpi_progress",
+              "fieldType": "kpi",
+              "colSpan": 4,
+              "kpiConfig": {
+                "mode": "progress",
+                "sourceField": "ProgressPercent",
+                "targetValue": 100,
+                "title": "Overall Completion",
+                "unit": "%",
+                "color": "success",
+                "subtitle": "Open tasks: {var:var_open_tasks}"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sec-core",
+          "title": "Project Details",
+          "columns": 3,
+          "collapsible": true,
+          "fields": [
+            { "internalName": "ProjectCode", "customLabel": "Project Code", "fieldType": "text", "colSpan": 3, "defaultReadOnly": true },
+            { "internalName": "Title", "customLabel": "Project Name", "fieldType": "text", "colSpan": 6, "defaultRequired": true },
+            {
+              "internalName": "Health",
+              "customLabel": "Health",
+              "fieldType": "choice",
+              "options": ["On Track", "At Risk", "Delayed"],
+              "colSpan": 3,
+              "choiceColors": {
+                "On Track": "success",
+                "At Risk": "warning",
+                "Delayed": "danger"
+              }
+            },
+            {
+              "internalName": "Stage",
+              "customLabel": "Stage",
+              "fieldType": "choice",
+              "options": ["Initiation", "Planning", "Execution", "UAT", "Closed"],
+              "colSpan": 4,
+              "choiceColors": {
+                "Initiation": "informative",
+                "Planning": "informative",
+                "Execution": "brand",
+                "UAT": "warning",
+                "Closed": "success"
+              }
+            },
+            {
+              "internalName": "Priority",
+              "customLabel": "Priority",
+              "fieldType": "choice",
+              "options": ["Low", "Medium", "High", "Strategic"],
+              "colSpan": 4,
+              "choiceColors": {
+                "Low": "informative",
+                "Medium": "brand",
+                "High": "warning",
+                "Strategic": "danger"
+              }
+            },
+            {
+              "internalName": "ProgressPercent",
+              "customLabel": "Completion (%)",
+              "fieldType": "number",
+              "colSpan": 4,
+              "displayFormat": {
+                "number": { "decimals": 0, "suffix": "%" }
+              }
+            },
+            { "internalName": "Sponsor", "customLabel": "Executive Sponsor", "fieldType": "user", "colSpan": 4 },
+            { "internalName": "StartDate", "customLabel": "Start Date", "fieldType": "date", "colSpan": 4 },
+            { "internalName": "TargetGoLive", "customLabel": "Target Go-Live", "fieldType": "date", "colSpan": 4 },
+            { "internalName": "ExecutiveSummary", "customLabel": "Executive Summary", "fieldType": "multiline", "colSpan": 12 },
+            { "internalName": "MitigationNotes", "customLabel": "Risk Mitigation Plan", "fieldType": "multiline", "colSpan": 12, "defaultVisible": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tab-tasks-docs",
+      "title": "Tasks & Charter PDF",
+      "icon": "TaskListSquareLtr",
+      "sections": [
+        {
+          "id": "sec-tasks",
+          "title": "Linked Project Tasks (1:N Formatted Subgrid)",
+          "columns": 1,
+          "fields": [
+            {
+              "internalName": "__rel_tasks",
+              "fieldType": "relatedItems",
+              "colSpan": 12,
+              "relatedItemsConfig": {
+                "targetListId": "00000000-0000-0000-0000-000000000001",
+                "targetListTitle": "Showcase - Project Tasks",
+                "foreignKeyField": "Project",
+                "sourceKeyField": "@itemId",
+                "viewFields": ["Title", "TaskStatus", "PercentComplete", "TaskDueDate", "AssignedTo"],
+                "columnFormatting": {
+                  "TaskStatus": {
+                    "type": "badge",
+                    "badgeOptions": {
+                      "Completed": { "color": "success", "icon": "Checkmark" },
+                      "In Progress": { "color": "warning" },
+                      "Blocked": { "color": "danger", "icon": "Warning" },
+                      "Not Started": { "color": "subtle" }
+                    },
+                    "defaultColor": "subtle"
+                  },
+                  "PercentComplete": {
+                    "type": "progressBar",
+                    "max": 100,
+                    "color": "brand"
+                  },
+                  "TaskDueDate": {
+                    "type": "dateAlert",
+                    "highlightPastDue": true,
+                    "statusField": "TaskStatus",
+                    "neutralIfStatusIn": ["Completed"]
+                  }
+                },
+                "enableSearch": true,
+                "allowAddNew": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "sec-docs",
+          "title": "Project Charter & Documents (Inline PDF Preview)",
+          "columns": 2,
+          "fields": [
+            {
+              "internalName": "__rel_docs",
+              "fieldType": "relatedDocuments",
+              "colSpan": 5,
+              "relatedDocumentsConfig": {
+                "libraryId": "00000000-0000-0000-0000-000000000002",
+                "libraryTitle": "Showcase - Project Documents",
+                "mappingMode": "metadata",
+                "foreignKeyField": "Project",
+                "sourceKeyField": "@itemId",
+                "viewFields": ["name", "DocumentType", "size"],
+                "enableSearch": true,
+                "allowDisplayView": true,
+                "allowUpload": true,
+                "enableHoverPreview": true
+              }
+            },
+            {
+              "internalName": "__doc_preview",
+              "fieldType": "documentPreview",
+              "colSpan": 7,
+              "documentPreviewConfig": {
+                "sourceFieldId": "__rel_docs",
+                "height": 420,
+                "selection": "firstOrClick"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tab-budget",
+      "title": "Budget Breakdown",
+      "icon": "Money",
+      "sections": [
+        {
+          "id": "sec-budget",
+          "title": "Workstream Budget (Repeating Table + Live Formulas)",
+          "columns": 3,
+          "fields": [
+            {
+              "internalName": "BudgetBreakdown",
+              "customLabel": "Workstreams",
+              "fieldType": "repeatingTable",
+              "colSpan": 12,
+              "repeatingTableConfig": {
+                "addRowLabel": "Add workstream",
+                "columns": [
+                  { "id": "c-ws", "key": "workstream", "label": "Workstream", "type": "text", "required": true },
+                  { "id": "c-cat", "key": "category", "label": "Category", "type": "choice", "options": ["Internal IT", "Consulting", "Licensing", "Reserve"], "width": 150 },
+                  { "id": "c-alloc", "key": "allocated", "label": "Allocated (USD)", "type": "number", "summary": "sum", "width": 150 },
+                  { "id": "c-spent", "key": "spent", "label": "Spent (USD)", "type": "number", "summary": "sum", "width": 150 }
+                ]
+              }
+            },
+            {
+              "internalName": "Budget",
+              "customLabel": "Approved Budget",
+              "fieldType": "number",
+              "colSpan": 4,
+              "displayFormat": { "number": { "decimals": 0, "thousandsSeparator": true, "suffix": " USD" } }
+            },
+            {
+              "internalName": "Spent",
+              "customLabel": "Spent to Date",
+              "fieldType": "number",
+              "colSpan": 4,
+              "displayFormat": { "number": { "decimals": 0, "thousandsSeparator": true, "suffix": " USD" } }
+            },
+            {
+              "internalName": "RemainingBudget",
+              "customLabel": "Remaining Budget",
+              "fieldType": "number",
+              "colSpan": 4,
+              "defaultReadOnly": true,
+              "displayFormat": { "number": { "decimals": 0, "thousandsSeparator": true, "suffix": " USD" } }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tab-history",
+      "title": "Audit & Comments",
+      "icon": "History",
+      "sections": [
+        {
+          "id": "sec-history",
+          "title": "Version History & Discussion",
+          "columns": 1,
+          "fields": [
+            {
+              "internalName": "__history",
+              "fieldType": "versionHistory",
+              "colSpan": 12,
+              "versionHistoryConfig": {
+                "showVersions": true,
+                "showComments": true,
+                "allowAddComment": true,
+                "maxItems": 15
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule-remaining-budget",
+      "name": "Calculate Remaining Budget live",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        { "fieldInternalName": "Budget", "operator": "isNotEmpty" }
+      ],
+      "actions": [
+        { "action": "setExpression", "targetFieldInternalName": "RemainingBudget", "value": "[Budget] - [Spent]" }
+      ]
+    },
+    {
+      "id": "rule-risk-banner",
+      "name": "Show warning banner & require Mitigation Plan when At Risk or Delayed",
+      "trigger": "always",
+      "matchType": "any",
+      "conditions": [
+        { "fieldInternalName": "Health", "operator": "equals", "value": "At Risk" },
+        { "fieldInternalName": "Health", "operator": "equals", "value": "Delayed" }
+      ],
+      "actions": [
+        { "action": "setVisible", "targetFieldInternalName": "__banner_risk", "value": true },
+        { "action": "setVisible", "targetFieldInternalName": "MitigationNotes", "value": true },
+        { "action": "setRequired", "targetFieldInternalName": "MitigationNotes", "value": true }
+      ]
+    },
+    {
+      "id": "rule-date-check",
+      "name": "Block save if Start Date is after Target Go-Live",
+      "trigger": "onSave",
+      "matchType": "all",
+      "conditions": [
+        { "fieldInternalName": "StartDate", "operator": "greaterThan", "compareToField": "TargetGoLive" }
+      ],
+      "actions": [
+        { "action": "blockSave", "value": "Start Date cannot be later than Target Go-Live." }
+      ]
+    }
+  ]
+}
