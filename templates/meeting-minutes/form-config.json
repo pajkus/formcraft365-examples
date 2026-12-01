@@ -1,0 +1,382 @@
+{
+  "displayLayout": "dialog",
+  "dialogMaxWidth": 1000,
+  "tabs": [
+    {
+      "id": "tab-mm-meeting",
+      "title": "Meeting",
+      "icon": "comment",
+      "sections": [
+        {
+          "id": "sec-mm-meeting",
+          "title": "Basics",
+          "columns": 2,
+          "appearance": "card",
+          "fields": [
+            {
+              "internalName": "Title",
+              "customLabel": "Meeting subject",
+              "fieldType": "text",
+              "defaultVisible": true,
+              "defaultRequired": true,
+              "colSpan": 12
+            },
+            {
+              "internalName": "MeetingDate",
+              "customLabel": "Date and time",
+              "fieldType": "date",
+              "defaultValue": "@Today",
+              "defaultVisible": true,
+              "colSpan": 4,
+              "fieldProps": {
+                "includeTime": true
+              }
+            },
+            {
+              "internalName": "MeetingLocation",
+              "customLabel": "Location / Teams",
+              "fieldType": "text",
+              "defaultVisible": true,
+              "colSpan": 4
+            },
+            {
+              "internalName": "Organizer",
+              "customLabel": "Organizer",
+              "fieldType": "user",
+              "defaultValue": "@Me",
+              "defaultVisible": true,
+              "colSpan": 4,
+              "peopleConfig": {
+                "allowMultiple": false,
+                "principalType": [
+                  "User"
+                ]
+              }
+            },
+            {
+              "internalName": "Attendees",
+              "customLabel": "Attendees",
+              "fieldType": "user",
+              "defaultVisible": true,
+              "colSpan": 12,
+              "peopleConfig": {
+                "allowMultiple": true,
+                "principalType": [
+                  "User"
+                ]
+              },
+              "fieldProps": {
+                "allowMultiple": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "sec-mm-content",
+          "title": "Content",
+          "columns": 1,
+          "appearance": "card",
+          "fields": [
+            {
+              "internalName": "Agenda",
+              "customLabel": "Agenda",
+              "fieldType": "multiline",
+              "defaultVisible": true,
+              "colSpan": 12
+            },
+            {
+              "internalName": "Decisions",
+              "customLabel": "Decisions and conclusions",
+              "fieldType": "multiline",
+              "defaultVisible": true,
+              "colSpan": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tab-mm-actions",
+      "title": "Action items",
+      "icon": "task",
+      "sections": [
+        {
+          "id": "sec-mm-actions",
+          "title": "Action items",
+          "columns": 2,
+          "appearance": "card",
+          "fields": [
+            {
+              "internalName": "ActionItems",
+              "customLabel": "Action items",
+              "fieldType": "repeatingTable",
+              "colSpan": 12,
+              "repeatingTableConfig": {
+                "columns": [
+                  {
+                    "id": "c-task",
+                    "key": "task",
+                    "label": "Task",
+                    "type": "text",
+                    "required": true,
+                    "width": 260
+                  },
+                  {
+                    "id": "c-owner",
+                    "key": "owner",
+                    "label": "Owner",
+                    "type": "text",
+                    "width": 160
+                  },
+                  {
+                    "id": "c-due",
+                    "key": "due",
+                    "label": "Due",
+                    "type": "date",
+                    "width": 140
+                  },
+                  {
+                    "id": "c-done",
+                    "key": "done",
+                    "label": "Done",
+                    "type": "boolean",
+                    "width": 90
+                  }
+                ],
+                "addRowLabel": "Add action item"
+              }
+            },
+            {
+              "internalName": "NextMeeting",
+              "customLabel": "Next meeting",
+              "fieldType": "date",
+              "defaultVisible": true,
+              "colSpan": 6
+            },
+            {
+              "internalName": "MinutesApproved",
+              "customLabel": "Minutes approved",
+              "fieldType": "boolean",
+              "defaultVisible": true,
+              "colSpan": 6
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule-mm-approved",
+      "name": "Approved minutes are read-only",
+      "trigger": "onLoad",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "MinutesApproved",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "tab:tab-mm-meeting",
+          "action": "setReadOnly",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "i18nConfig": {
+    "defaultLocale": "en",
+    "enabledLocales": [
+      "cs",
+      "en",
+      "de",
+      "sk"
+    ],
+    "showLanguageSwitcher": false,
+    "translations": {
+      "cs": {
+        "tabs": {
+          "tab-mm-meeting": {
+            "title": "Jednání"
+          },
+          "tab-mm-actions": {
+            "title": "Úkoly"
+          }
+        },
+        "sections": {
+          "sec-mm-meeting": {
+            "title": "Základní údaje"
+          },
+          "sec-mm-content": {
+            "title": "Obsah"
+          },
+          "sec-mm-actions": {
+            "title": "Úkoly z jednání"
+          }
+        },
+        "fields": {
+          "Title": {
+            "customLabel": "Předmět jednání"
+          },
+          "MeetingDate": {
+            "customLabel": "Datum a čas"
+          },
+          "MeetingLocation": {
+            "customLabel": "Místo / Teams"
+          },
+          "Organizer": {
+            "customLabel": "Organizátor"
+          },
+          "Attendees": {
+            "customLabel": "Účastníci"
+          },
+          "Agenda": {
+            "customLabel": "Program"
+          },
+          "Decisions": {
+            "customLabel": "Rozhodnutí a závěry"
+          },
+          "ActionItems": {
+            "customLabel": "Úkoly",
+            "repeatingAddRowLabel": "Přidat úkol",
+            "repeatingColumns": {
+              "task": "Úkol",
+              "owner": "Kdo",
+              "due": "Termín",
+              "done": "Hotovo"
+            }
+          },
+          "NextMeeting": {
+            "customLabel": "Příští jednání"
+          },
+          "MinutesApproved": {
+            "customLabel": "Zápis odsouhlasen"
+          }
+        }
+      },
+      "de": {
+        "tabs": {
+          "tab-mm-meeting": {
+            "title": "Besprechung"
+          },
+          "tab-mm-actions": {
+            "title": "Aufgaben"
+          }
+        },
+        "sections": {
+          "sec-mm-meeting": {
+            "title": "Grunddaten"
+          },
+          "sec-mm-content": {
+            "title": "Inhalt"
+          },
+          "sec-mm-actions": {
+            "title": "Aufgaben aus der Besprechung"
+          }
+        },
+        "fields": {
+          "Title": {
+            "customLabel": "Thema der Besprechung"
+          },
+          "MeetingDate": {
+            "customLabel": "Datum und Uhrzeit"
+          },
+          "MeetingLocation": {
+            "customLabel": "Ort / Teams"
+          },
+          "Organizer": {
+            "customLabel": "Organisator"
+          },
+          "Attendees": {
+            "customLabel": "Teilnehmer"
+          },
+          "Agenda": {
+            "customLabel": "Tagesordnung"
+          },
+          "Decisions": {
+            "customLabel": "Entscheidungen und Ergebnisse"
+          },
+          "ActionItems": {
+            "customLabel": "Aufgaben",
+            "repeatingAddRowLabel": "Aufgabe hinzufügen",
+            "repeatingColumns": {
+              "task": "Aufgabe",
+              "owner": "Verantwortlich",
+              "due": "Fällig",
+              "done": "Erledigt"
+            }
+          },
+          "NextMeeting": {
+            "customLabel": "Nächste Besprechung"
+          },
+          "MinutesApproved": {
+            "customLabel": "Protokoll genehmigt"
+          }
+        }
+      },
+      "sk": {
+        "tabs": {
+          "tab-mm-meeting": {
+            "title": "Rokovanie"
+          },
+          "tab-mm-actions": {
+            "title": "Úlohy"
+          }
+        },
+        "sections": {
+          "sec-mm-meeting": {
+            "title": "Základné údaje"
+          },
+          "sec-mm-content": {
+            "title": "Obsah"
+          },
+          "sec-mm-actions": {
+            "title": "Úlohy z rokovania"
+          }
+        },
+        "fields": {
+          "Title": {
+            "customLabel": "Predmet rokovania"
+          },
+          "MeetingDate": {
+            "customLabel": "Dátum a čas"
+          },
+          "MeetingLocation": {
+            "customLabel": "Miesto / Teams"
+          },
+          "Organizer": {
+            "customLabel": "Organizátor"
+          },
+          "Attendees": {
+            "customLabel": "Účastníci"
+          },
+          "Agenda": {
+            "customLabel": "Program"
+          },
+          "Decisions": {
+            "customLabel": "Rozhodnutia a závery"
+          },
+          "ActionItems": {
+            "customLabel": "Úlohy",
+            "repeatingAddRowLabel": "Pridať úlohu",
+            "repeatingColumns": {
+              "task": "Úloha",
+              "owner": "Kto",
+              "due": "Termín",
+              "done": "Hotovo"
+            }
+          },
+          "NextMeeting": {
+            "customLabel": "Ďalšie rokovanie"
+          },
+          "MinutesApproved": {
+            "customLabel": "Zápis odsúhlasený"
+          }
+        }
+      }
+    }
+  }
+}

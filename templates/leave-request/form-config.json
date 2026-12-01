@@ -1,0 +1,575 @@
+{
+  "displayLayout": "dialog",
+  "dialogMaxWidth": 880,
+  "tabs": [
+    {
+      "id": "tab-lr-request",
+      "title": "Request",
+      "icon": "calendar",
+      "sections": [
+        {
+          "id": "sec-lr-progress",
+          "title": "Progress",
+          "columns": 1,
+          "appearance": "plain",
+          "fields": [
+            {
+              "internalName": "widget_lr_stepper",
+              "fieldType": "stepper",
+              "colSpan": 12,
+              "stepperConfig": {
+                "sourceField": "Status",
+                "title": "Request status",
+                "orientation": "horizontal",
+                "steps": [
+                  {
+                    "id": "st-pending",
+                    "label": "Pending approval",
+                    "value": "Pending approval"
+                  },
+                  {
+                    "id": "st-approved",
+                    "label": "Approved",
+                    "value": "Approved"
+                  },
+                  {
+                    "id": "st-recorded",
+                    "label": "Recorded by HR",
+                    "value": "Recorded by HR"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "sec-lr-details",
+          "title": "Absence",
+          "columns": 2,
+          "appearance": "card",
+          "fields": [
+            {
+              "internalName": "Employee",
+              "customLabel": "Employee",
+              "fieldType": "user",
+              "defaultValue": "@Me",
+              "defaultVisible": true,
+              "defaultRequired": true,
+              "colSpan": 6,
+              "peopleConfig": {
+                "allowMultiple": false,
+                "principalType": [
+                  "User"
+                ]
+              }
+            },
+            {
+              "internalName": "LeaveType",
+              "customLabel": "Leave type",
+              "fieldType": "choice",
+              "options": [
+                "Vacation",
+                "Sick leave",
+                "Home office",
+                "Unpaid leave",
+                "Other"
+              ],
+              "defaultVisible": true,
+              "defaultRequired": true,
+              "colSpan": 6,
+              "fieldProps": {
+                "choiceFormat": "dropdown"
+              }
+            },
+            {
+              "internalName": "StartDate",
+              "customLabel": "From",
+              "fieldType": "date",
+              "defaultVisible": true,
+              "defaultRequired": true,
+              "colSpan": 4
+            },
+            {
+              "internalName": "EndDate",
+              "customLabel": "To",
+              "fieldType": "date",
+              "defaultVisible": true,
+              "defaultRequired": true,
+              "colSpan": 4
+            },
+            {
+              "internalName": "LeaveDays",
+              "customLabel": "Days",
+              "description": "Calendar days, both ends included.",
+              "fieldType": "number",
+              "defaultVisible": true,
+              "defaultReadOnly": true,
+              "colSpan": 4
+            },
+            {
+              "internalName": "Title",
+              "customLabel": "Note for colleagues",
+              "fieldType": "text",
+              "placeholder": "e.g. Vacation – mountains",
+              "defaultVisible": true,
+              "colSpan": 12
+            },
+            {
+              "internalName": "Substitute",
+              "customLabel": "Substitute",
+              "fieldType": "user",
+              "defaultVisible": true,
+              "colSpan": 6,
+              "peopleConfig": {
+                "allowMultiple": false,
+                "principalType": [
+                  "User"
+                ]
+              }
+            },
+            {
+              "internalName": "Reason",
+              "customLabel": "Reason / comment",
+              "fieldType": "multiline",
+              "defaultVisible": true,
+              "colSpan": 12
+            }
+          ]
+        },
+        {
+          "id": "sec-lr-sick",
+          "title": "Sick note",
+          "columns": 1,
+          "appearance": "card",
+          "visibilityConditions": [
+            {
+              "fieldInternalName": "LeaveType",
+              "operator": "equals",
+              "value": "Sick leave"
+            }
+          ],
+          "fields": [
+            {
+              "internalName": "widget_lr_sicknote",
+              "fieldType": "textBlock",
+              "colSpan": 12,
+              "textBlockConfig": {
+                "variant": "paragraph",
+                "content": "Attach the doctor's certificate (scan or PDF).",
+                "align": "left",
+                "color": "muted"
+              }
+            },
+            {
+              "internalName": "Attachments",
+              "customLabel": "Attachments",
+              "fieldType": "attachments",
+              "defaultVisible": true,
+              "colSpan": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tab-lr-approval",
+      "title": "Approval",
+      "icon": "task",
+      "sections": [
+        {
+          "id": "sec-lr-approval",
+          "title": "Manager decision",
+          "columns": 2,
+          "appearance": "card",
+          "fields": [
+            {
+              "internalName": "Manager",
+              "customLabel": "Manager",
+              "fieldType": "user",
+              "defaultVisible": true,
+              "defaultRequired": true,
+              "colSpan": 6,
+              "peopleConfig": {
+                "allowMultiple": false,
+                "principalType": [
+                  "User"
+                ]
+              }
+            },
+            {
+              "internalName": "Status",
+              "customLabel": "Status",
+              "fieldType": "choice",
+              "options": [
+                "Pending approval",
+                "Approved",
+                "Rejected",
+                "Recorded by HR"
+              ],
+              "defaultValue": "Pending approval",
+              "defaultVisible": true,
+              "colSpan": 6,
+              "fieldProps": {
+                "choiceFormat": "dropdown"
+              }
+            },
+            {
+              "internalName": "ManagerComment",
+              "customLabel": "Manager comment",
+              "fieldType": "multiline",
+              "defaultVisible": true,
+              "colSpan": 12
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule-lr-days",
+      "name": "Calculate days",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "StartDate",
+          "operator": "isNotEmpty"
+        },
+        {
+          "fieldInternalName": "EndDate",
+          "operator": "isNotEmpty"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "LeaveDays",
+          "action": "setExpression",
+          "value": "DATEDIFF([EndDate], [StartDate]) + 1"
+        }
+      ]
+    },
+    {
+      "id": "rule-lr-dates",
+      "name": "End before start",
+      "trigger": "onSave",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "LeaveDays",
+          "operator": "lessThan",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "EndDate",
+          "action": "blockSave",
+          "value": "The To date must not be before the From date."
+        }
+      ]
+    },
+    {
+      "id": "rule-lr-rejected",
+      "name": "Rejection requires a comment",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "Status",
+          "operator": "equals",
+          "value": "Rejected"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "ManagerComment",
+          "action": "setRequired",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "customButtons": [
+    {
+      "id": "btn-lr-approve",
+      "label": "Approve",
+      "appearance": "primary",
+      "icon": "task",
+      "placement": "section",
+      "placements": [
+        "commandBar"
+      ],
+      "showInModes": [
+        "edit"
+      ],
+      "conditions": [
+        {
+          "fieldInternalName": "Status",
+          "operator": "equals",
+          "value": "Pending approval"
+        }
+      ],
+      "actions": [
+        {
+          "type": "setValue",
+          "fieldInternalName": "Status",
+          "value": "Approved"
+        }
+      ],
+      "submitForm": true
+    }
+  ],
+  "i18nConfig": {
+    "defaultLocale": "en",
+    "enabledLocales": [
+      "cs",
+      "en",
+      "de",
+      "sk"
+    ],
+    "showLanguageSwitcher": false,
+    "translations": {
+      "cs": {
+        "tabs": {
+          "tab-lr-request": {
+            "title": "Žádost"
+          },
+          "tab-lr-approval": {
+            "title": "Schválení"
+          }
+        },
+        "sections": {
+          "sec-lr-progress": {
+            "title": "Průběh"
+          },
+          "sec-lr-details": {
+            "title": "Nepřítomnost"
+          },
+          "sec-lr-sick": {
+            "title": "Doklad o nemoci"
+          },
+          "sec-lr-approval": {
+            "title": "Rozhodnutí vedoucího"
+          }
+        },
+        "fields": {
+          "widget_lr_stepper": {
+            "stepperTitle": "Stav žádosti",
+            "stepperSteps": {
+              "st-pending": "Čeká na schválení",
+              "st-approved": "Schváleno",
+              "st-recorded": "Zapsáno v HR"
+            }
+          },
+          "Employee": {
+            "customLabel": "Zaměstnanec"
+          },
+          "LeaveType": {
+            "customLabel": "Typ nepřítomnosti"
+          },
+          "StartDate": {
+            "customLabel": "Od"
+          },
+          "EndDate": {
+            "customLabel": "Do"
+          },
+          "LeaveDays": {
+            "customLabel": "Počet dní",
+            "description": "Kalendářní dny včetně obou krajních."
+          },
+          "Title": {
+            "customLabel": "Poznámka pro kolegy",
+            "placeholder": "např. Dovolená – hory"
+          },
+          "Substitute": {
+            "customLabel": "Zástup"
+          },
+          "Reason": {
+            "customLabel": "Důvod / komentář"
+          },
+          "widget_lr_sicknote": {
+            "textBlockContent": "Přiložte potvrzení od lékaře (eNeschopenka nebo sken)."
+          },
+          "Attachments": {
+            "customLabel": "Přílohy"
+          },
+          "Manager": {
+            "customLabel": "Vedoucí"
+          },
+          "Status": {
+            "customLabel": "Stav"
+          },
+          "ManagerComment": {
+            "customLabel": "Komentář vedoucího"
+          }
+        },
+        "customButtons": {
+          "btn-lr-approve": {
+            "label": "Schválit"
+          }
+        }
+      },
+      "de": {
+        "tabs": {
+          "tab-lr-request": {
+            "title": "Antrag"
+          },
+          "tab-lr-approval": {
+            "title": "Genehmigung"
+          }
+        },
+        "sections": {
+          "sec-lr-progress": {
+            "title": "Fortschritt"
+          },
+          "sec-lr-details": {
+            "title": "Abwesenheit"
+          },
+          "sec-lr-sick": {
+            "title": "Krankmeldung"
+          },
+          "sec-lr-approval": {
+            "title": "Entscheidung der Führungskraft"
+          }
+        },
+        "fields": {
+          "widget_lr_stepper": {
+            "stepperTitle": "Antragsstatus",
+            "stepperSteps": {
+              "st-pending": "Genehmigung ausstehend",
+              "st-approved": "Genehmigt",
+              "st-recorded": "Von HR erfasst"
+            }
+          },
+          "Employee": {
+            "customLabel": "Mitarbeiter"
+          },
+          "LeaveType": {
+            "customLabel": "Art der Abwesenheit"
+          },
+          "StartDate": {
+            "customLabel": "Von"
+          },
+          "EndDate": {
+            "customLabel": "Bis"
+          },
+          "LeaveDays": {
+            "customLabel": "Tage",
+            "description": "Kalendertage inkl. Start und Ende."
+          },
+          "Title": {
+            "customLabel": "Hinweis für Kollegen",
+            "placeholder": "z. B. Urlaub – Berge"
+          },
+          "Substitute": {
+            "customLabel": "Vertretung"
+          },
+          "Reason": {
+            "customLabel": "Grund / Kommentar"
+          },
+          "widget_lr_sicknote": {
+            "textBlockContent": "Fügen Sie die ärztliche Bescheinigung bei (Scan oder PDF)."
+          },
+          "Attachments": {
+            "customLabel": "Anhänge"
+          },
+          "Manager": {
+            "customLabel": "Führungskraft"
+          },
+          "Status": {
+            "customLabel": "Status"
+          },
+          "ManagerComment": {
+            "customLabel": "Kommentar der Führungskraft"
+          }
+        },
+        "customButtons": {
+          "btn-lr-approve": {
+            "label": "Genehmigen"
+          }
+        }
+      },
+      "sk": {
+        "tabs": {
+          "tab-lr-request": {
+            "title": "Žiadosť"
+          },
+          "tab-lr-approval": {
+            "title": "Schválenie"
+          }
+        },
+        "sections": {
+          "sec-lr-progress": {
+            "title": "Priebeh"
+          },
+          "sec-lr-details": {
+            "title": "Neprítomnosť"
+          },
+          "sec-lr-sick": {
+            "title": "Doklad o chorobe"
+          },
+          "sec-lr-approval": {
+            "title": "Rozhodnutie vedúceho"
+          }
+        },
+        "fields": {
+          "widget_lr_stepper": {
+            "stepperTitle": "Stav žiadosti",
+            "stepperSteps": {
+              "st-pending": "Čaká na schválenie",
+              "st-approved": "Schválené",
+              "st-recorded": "Zapísané v HR"
+            }
+          },
+          "Employee": {
+            "customLabel": "Zamestnanec"
+          },
+          "LeaveType": {
+            "customLabel": "Typ neprítomnosti"
+          },
+          "StartDate": {
+            "customLabel": "Od"
+          },
+          "EndDate": {
+            "customLabel": "Do"
+          },
+          "LeaveDays": {
+            "customLabel": "Počet dní",
+            "description": "Kalendárne dni vrátane oboch krajných."
+          },
+          "Title": {
+            "customLabel": "Poznámka pre kolegov",
+            "placeholder": "napr. Dovolenka – hory"
+          },
+          "Substitute": {
+            "customLabel": "Zástup"
+          },
+          "Reason": {
+            "customLabel": "Dôvod / komentár"
+          },
+          "widget_lr_sicknote": {
+            "textBlockContent": "Priložte potvrdenie od lekára (sken alebo PDF)."
+          },
+          "Attachments": {
+            "customLabel": "Prílohy"
+          },
+          "Manager": {
+            "customLabel": "Vedúci"
+          },
+          "Status": {
+            "customLabel": "Stav"
+          },
+          "ManagerComment": {
+            "customLabel": "Komentár vedúceho"
+          }
+        },
+        "customButtons": {
+          "btn-lr-approve": {
+            "label": "Schváliť"
+          }
+        }
+      }
+    }
+  }
+}

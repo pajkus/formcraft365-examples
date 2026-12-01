@@ -1,0 +1,428 @@
+{
+  "displayLayout": "panel",
+  "tabs": [
+    {
+      "id": "tab-vr-visit",
+      "title": "Visit",
+      "icon": "building",
+      "sections": [
+        {
+          "id": "sec-vr-visitor",
+          "title": "Visitor",
+          "columns": 2,
+          "appearance": "card",
+          "fields": [
+            {
+              "internalName": "widget_vr_intro",
+              "fieldType": "textBlock",
+              "colSpan": 12,
+              "textBlockConfig": {
+                "variant": "paragraph",
+                "content": "Reception will prepare a badge and, if needed, a parking space.",
+                "align": "left",
+                "color": "muted"
+              }
+            },
+            {
+              "internalName": "Title",
+              "customLabel": "Visitor name",
+              "fieldType": "text",
+              "defaultVisible": true,
+              "defaultRequired": true,
+              "colSpan": 6
+            },
+            {
+              "internalName": "Company",
+              "customLabel": "Company",
+              "fieldType": "text",
+              "defaultVisible": true,
+              "colSpan": 6
+            },
+            {
+              "internalName": "VisitorEmail",
+              "customLabel": "E-mail",
+              "fieldType": "text",
+              "defaultVisible": true,
+              "colSpan": 6,
+              "validationPattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+              "validationMessage": "Enter a valid e-mail address."
+            },
+            {
+              "internalName": "VisitorPhone",
+              "customLabel": "Phone",
+              "fieldType": "text",
+              "defaultVisible": true,
+              "colSpan": 6
+            }
+          ]
+        },
+        {
+          "id": "sec-vr-visit",
+          "title": "Date and purpose",
+          "columns": 2,
+          "appearance": "card",
+          "fields": [
+            {
+              "internalName": "VisitDate",
+              "customLabel": "Arrival date and time",
+              "fieldType": "date",
+              "defaultVisible": true,
+              "defaultRequired": true,
+              "colSpan": 6,
+              "fieldProps": {
+                "includeTime": true
+              }
+            },
+            {
+              "internalName": "Host",
+              "customLabel": "Host",
+              "fieldType": "user",
+              "defaultValue": "@Me",
+              "defaultVisible": true,
+              "defaultRequired": true,
+              "colSpan": 6,
+              "peopleConfig": {
+                "allowMultiple": false,
+                "principalType": [
+                  "User"
+                ]
+              }
+            },
+            {
+              "internalName": "VisitPurpose",
+              "customLabel": "Purpose",
+              "fieldType": "choice",
+              "options": [
+                "Meeting",
+                "Interview",
+                "Service / maintenance",
+                "Delivery",
+                "Other"
+              ],
+              "defaultVisible": true,
+              "colSpan": 6,
+              "fieldProps": {
+                "choiceFormat": "dropdown"
+              }
+            },
+            {
+              "internalName": "NdaRequired",
+              "customLabel": "NDA signature",
+              "fieldType": "boolean",
+              "defaultVisible": true,
+              "colSpan": 6
+            },
+            {
+              "internalName": "Parking",
+              "customLabel": "Needs parking",
+              "fieldType": "boolean",
+              "defaultVisible": true,
+              "colSpan": 6
+            },
+            {
+              "internalName": "CarPlate",
+              "customLabel": "Licence plate",
+              "fieldType": "text",
+              "defaultVisible": false,
+              "colSpan": 6
+            },
+            {
+              "internalName": "VisitNotes",
+              "customLabel": "Note for reception",
+              "fieldType": "multiline",
+              "defaultVisible": true,
+              "colSpan": 12
+            }
+          ]
+        },
+        {
+          "id": "sec-vr-reception",
+          "title": "Reception",
+          "columns": 2,
+          "appearance": "card",
+          "visibilityConditions": [
+            {
+              "fieldInternalName": "$formMode",
+              "operator": "notEquals",
+              "value": "new"
+            }
+          ],
+          "fields": [
+            {
+              "internalName": "Status",
+              "customLabel": "Status",
+              "fieldType": "choice",
+              "options": [
+                "Planned",
+                "Arrived",
+                "Left",
+                "Cancelled"
+              ],
+              "defaultValue": "Planned",
+              "defaultVisible": true,
+              "colSpan": 6,
+              "fieldProps": {
+                "choiceFormat": "dropdown"
+              }
+            },
+            {
+              "internalName": "BadgeNumber",
+              "customLabel": "Badge number",
+              "fieldType": "text",
+              "defaultVisible": true,
+              "colSpan": 6
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule-vr-parking",
+      "name": "Parking requires a plate",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "Parking",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "CarPlate",
+          "action": "setVisible",
+          "value": true
+        },
+        {
+          "targetFieldInternalName": "CarPlate",
+          "action": "setRequired",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "rule-vr-arrived",
+      "name": "Arrival requires a badge",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "Status",
+          "operator": "equals",
+          "value": "Arrived"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "BadgeNumber",
+          "action": "setRequired",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "i18nConfig": {
+    "defaultLocale": "en",
+    "enabledLocales": [
+      "cs",
+      "en",
+      "de",
+      "sk"
+    ],
+    "showLanguageSwitcher": false,
+    "translations": {
+      "cs": {
+        "tabs": {
+          "tab-vr-visit": {
+            "title": "Návštěva"
+          }
+        },
+        "sections": {
+          "sec-vr-visitor": {
+            "title": "Návštěvník"
+          },
+          "sec-vr-visit": {
+            "title": "Termín a účel"
+          },
+          "sec-vr-reception": {
+            "title": "Recepce"
+          }
+        },
+        "fields": {
+          "widget_vr_intro": {
+            "textBlockContent": "Recepce připraví jmenovku a podle potřeby parkovací místo."
+          },
+          "Title": {
+            "customLabel": "Jméno návštěvníka"
+          },
+          "Company": {
+            "customLabel": "Firma"
+          },
+          "VisitorEmail": {
+            "customLabel": "E-mail",
+            "validationMessage": "Zadejte platný e-mail."
+          },
+          "VisitorPhone": {
+            "customLabel": "Telefon"
+          },
+          "VisitDate": {
+            "customLabel": "Datum a čas příchodu"
+          },
+          "Host": {
+            "customLabel": "Hostitel"
+          },
+          "VisitPurpose": {
+            "customLabel": "Účel návštěvy"
+          },
+          "NdaRequired": {
+            "customLabel": "Podpis NDA"
+          },
+          "Parking": {
+            "customLabel": "Potřebuje parkování"
+          },
+          "CarPlate": {
+            "customLabel": "SPZ vozidla"
+          },
+          "VisitNotes": {
+            "customLabel": "Poznámka pro recepci"
+          },
+          "Status": {
+            "customLabel": "Stav"
+          },
+          "BadgeNumber": {
+            "customLabel": "Číslo jmenovky"
+          }
+        }
+      },
+      "de": {
+        "tabs": {
+          "tab-vr-visit": {
+            "title": "Besuch"
+          }
+        },
+        "sections": {
+          "sec-vr-visitor": {
+            "title": "Besucher"
+          },
+          "sec-vr-visit": {
+            "title": "Termin und Zweck"
+          },
+          "sec-vr-reception": {
+            "title": "Empfang"
+          }
+        },
+        "fields": {
+          "widget_vr_intro": {
+            "textBlockContent": "Der Empfang bereitet ein Namensschild und bei Bedarf einen Parkplatz vor."
+          },
+          "Title": {
+            "customLabel": "Name des Besuchers"
+          },
+          "Company": {
+            "customLabel": "Firma"
+          },
+          "VisitorEmail": {
+            "customLabel": "E-Mail",
+            "validationMessage": "Geben Sie eine gültige E-Mail-Adresse ein."
+          },
+          "VisitorPhone": {
+            "customLabel": "Telefon"
+          },
+          "VisitDate": {
+            "customLabel": "Ankunftsdatum und -zeit"
+          },
+          "Host": {
+            "customLabel": "Gastgeber"
+          },
+          "VisitPurpose": {
+            "customLabel": "Zweck"
+          },
+          "NdaRequired": {
+            "customLabel": "NDA-Unterschrift"
+          },
+          "Parking": {
+            "customLabel": "Benötigt Parkplatz"
+          },
+          "CarPlate": {
+            "customLabel": "Kennzeichen"
+          },
+          "VisitNotes": {
+            "customLabel": "Hinweis für den Empfang"
+          },
+          "Status": {
+            "customLabel": "Status"
+          },
+          "BadgeNumber": {
+            "customLabel": "Ausweisnummer"
+          }
+        }
+      },
+      "sk": {
+        "tabs": {
+          "tab-vr-visit": {
+            "title": "Návšteva"
+          }
+        },
+        "sections": {
+          "sec-vr-visitor": {
+            "title": "Návštevník"
+          },
+          "sec-vr-visit": {
+            "title": "Termín a účel"
+          },
+          "sec-vr-reception": {
+            "title": "Recepcia"
+          }
+        },
+        "fields": {
+          "widget_vr_intro": {
+            "textBlockContent": "Recepcia pripraví menovku a podľa potreby parkovacie miesto."
+          },
+          "Title": {
+            "customLabel": "Meno návštevníka"
+          },
+          "Company": {
+            "customLabel": "Firma"
+          },
+          "VisitorEmail": {
+            "customLabel": "E-mail",
+            "validationMessage": "Zadajte platný e-mail."
+          },
+          "VisitorPhone": {
+            "customLabel": "Telefón"
+          },
+          "VisitDate": {
+            "customLabel": "Dátum a čas príchodu"
+          },
+          "Host": {
+            "customLabel": "Hostiteľ"
+          },
+          "VisitPurpose": {
+            "customLabel": "Účel návštevy"
+          },
+          "NdaRequired": {
+            "customLabel": "Podpis NDA"
+          },
+          "Parking": {
+            "customLabel": "Potrebuje parkovanie"
+          },
+          "CarPlate": {
+            "customLabel": "EČV vozidla"
+          },
+          "VisitNotes": {
+            "customLabel": "Poznámka pre recepciu"
+          },
+          "Status": {
+            "customLabel": "Stav"
+          },
+          "BadgeNumber": {
+            "customLabel": "Číslo menovky"
+          }
+        }
+      }
+    }
+  }
+}

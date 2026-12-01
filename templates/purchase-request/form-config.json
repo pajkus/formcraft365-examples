@@ -1,0 +1,640 @@
+{
+  "displayLayout": "dialog",
+  "dialogMaxWidth": 960,
+  "tabs": [
+    {
+      "id": "tab-pr-request",
+      "title": "Request",
+      "icon": "money",
+      "sections": [
+        {
+          "id": "sec-pr-progress",
+          "title": "Progress",
+          "columns": 1,
+          "appearance": "plain",
+          "fields": [
+            {
+              "internalName": "widget_pr_stepper",
+              "fieldType": "stepper",
+              "colSpan": 12,
+              "stepperConfig": {
+                "sourceField": "Status",
+                "title": "Request status",
+                "orientation": "horizontal",
+                "steps": [
+                  {
+                    "id": "st-pending",
+                    "label": "Pending approval",
+                    "value": "Pending approval"
+                  },
+                  {
+                    "id": "st-approved",
+                    "label": "Approved",
+                    "value": "Approved"
+                  },
+                  {
+                    "id": "st-ordered",
+                    "label": "Ordered",
+                    "value": "Ordered"
+                  },
+                  {
+                    "id": "st-delivered",
+                    "label": "Delivered",
+                    "value": "Delivered"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "sec-pr-item",
+          "title": "Item and supplier",
+          "columns": 2,
+          "appearance": "card",
+          "fields": [
+            {
+              "internalName": "Title",
+              "customLabel": "What are we buying",
+              "fieldType": "text",
+              "placeholder": "e.g. 3× 27\" monitor",
+              "defaultVisible": true,
+              "defaultRequired": true,
+              "colSpan": 12
+            },
+            {
+              "internalName": "Supplier",
+              "customLabel": "Supplier",
+              "fieldType": "text",
+              "defaultVisible": true,
+              "defaultRequired": true,
+              "colSpan": 6
+            },
+            {
+              "internalName": "PurchaseCategory",
+              "customLabel": "Category",
+              "fieldType": "choice",
+              "options": [
+                "IT equipment",
+                "Office supplies",
+                "Services",
+                "Other"
+              ],
+              "defaultVisible": true,
+              "colSpan": 6,
+              "fieldProps": {
+                "choiceFormat": "dropdown"
+              }
+            },
+            {
+              "internalName": "Quantity",
+              "customLabel": "Quantity",
+              "fieldType": "number",
+              "defaultValue": 1,
+              "defaultVisible": true,
+              "defaultRequired": true,
+              "colSpan": 4
+            },
+            {
+              "internalName": "UnitPrice",
+              "customLabel": "Unit price",
+              "fieldType": "number",
+              "defaultVisible": true,
+              "defaultRequired": true,
+              "colSpan": 4
+            },
+            {
+              "internalName": "TotalAmount",
+              "customLabel": "Total",
+              "description": "Calculated automatically.",
+              "fieldType": "number",
+              "defaultVisible": true,
+              "defaultReadOnly": true,
+              "colSpan": 4
+            },
+            {
+              "internalName": "widget_pr_limit",
+              "fieldType": "banner",
+              "defaultVisible": false,
+              "colSpan": 12,
+              "bannerConfig": {
+                "intent": "warning",
+                "title": "Above approval limit",
+                "content": "The amount exceeds 100,000. The CFO must also approve the request; please add a justification."
+              }
+            },
+            {
+              "internalName": "CostCenter",
+              "customLabel": "Cost center",
+              "fieldType": "text",
+              "defaultVisible": true,
+              "colSpan": 6
+            },
+            {
+              "internalName": "NeededBy",
+              "customLabel": "Needed by",
+              "fieldType": "date",
+              "defaultVisible": true,
+              "colSpan": 6
+            },
+            {
+              "internalName": "Justification",
+              "customLabel": "Justification",
+              "fieldType": "multiline",
+              "defaultVisible": true,
+              "colSpan": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tab-pr-approval",
+      "title": "Approval",
+      "icon": "task",
+      "sections": [
+        {
+          "id": "sec-pr-approval",
+          "title": "Decision",
+          "columns": 2,
+          "appearance": "card",
+          "fields": [
+            {
+              "internalName": "Approver",
+              "customLabel": "Approver",
+              "fieldType": "user",
+              "defaultVisible": true,
+              "defaultRequired": true,
+              "colSpan": 6,
+              "peopleConfig": {
+                "allowMultiple": false,
+                "principalType": [
+                  "User"
+                ]
+              }
+            },
+            {
+              "internalName": "Status",
+              "customLabel": "Status",
+              "fieldType": "choice",
+              "options": [
+                "Pending approval",
+                "Approved",
+                "Rejected",
+                "Ordered",
+                "Delivered"
+              ],
+              "defaultValue": "Pending approval",
+              "defaultVisible": true,
+              "defaultRequired": true,
+              "colSpan": 6,
+              "fieldProps": {
+                "choiceFormat": "dropdown"
+              }
+            },
+            {
+              "internalName": "ApproverComment",
+              "customLabel": "Approver comment",
+              "fieldType": "multiline",
+              "defaultVisible": true,
+              "colSpan": 12
+            }
+          ]
+        },
+        {
+          "id": "sec-pr-history",
+          "title": "History",
+          "columns": 1,
+          "appearance": "card",
+          "collapsible": true,
+          "defaultCollapsed": true,
+          "fields": [
+            {
+              "internalName": "widget_pr_history",
+              "customLabel": "Change history",
+              "fieldType": "versionHistory",
+              "colSpan": 12,
+              "versionHistoryConfig": {
+                "showVersions": true,
+                "showComments": true,
+                "allowAddComment": true,
+                "maxItems": 15
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule-pr-total",
+      "name": "Calculate total",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "Quantity",
+          "operator": "isNotEmpty"
+        },
+        {
+          "fieldInternalName": "UnitPrice",
+          "operator": "isNotEmpty"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "TotalAmount",
+          "action": "setExpression",
+          "value": "ROUND([Quantity] * [UnitPrice], 2)"
+        }
+      ]
+    },
+    {
+      "id": "rule-pr-limit",
+      "name": "Over the 100,000 limit",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "TotalAmount",
+          "operator": "greaterThan",
+          "value": 100000
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "widget_pr_limit",
+          "action": "setVisible",
+          "value": true
+        },
+        {
+          "targetFieldInternalName": "Justification",
+          "action": "setRequired",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "rule-pr-rejected",
+      "name": "Rejection requires a comment",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "Status",
+          "operator": "equals",
+          "value": "Rejected"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "ApproverComment",
+          "action": "setRequired",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "customButtons": [
+    {
+      "id": "btn-pr-approve",
+      "label": "Approve",
+      "appearance": "primary",
+      "icon": "task",
+      "placement": "section",
+      "placements": [
+        "commandBar"
+      ],
+      "showInModes": [
+        "edit"
+      ],
+      "conditions": [
+        {
+          "fieldInternalName": "Status",
+          "operator": "equals",
+          "value": "Pending approval"
+        }
+      ],
+      "actions": [
+        {
+          "type": "setValue",
+          "fieldInternalName": "Status",
+          "value": "Approved"
+        }
+      ],
+      "submitForm": true
+    },
+    {
+      "id": "btn-pr-reject",
+      "label": "Reject",
+      "appearance": "secondary",
+      "placement": "section",
+      "placements": [
+        "commandBar"
+      ],
+      "showInModes": [
+        "edit"
+      ],
+      "conditions": [
+        {
+          "fieldInternalName": "Status",
+          "operator": "equals",
+          "value": "Pending approval"
+        }
+      ],
+      "actions": [
+        {
+          "type": "setValue",
+          "fieldInternalName": "Status",
+          "value": "Rejected"
+        }
+      ],
+      "submitForm": true,
+      "confirmTitle": "Reject request",
+      "confirmMessage": "Do you really want to reject the request? Please add a comment."
+    }
+  ],
+  "i18nConfig": {
+    "defaultLocale": "en",
+    "enabledLocales": [
+      "cs",
+      "en",
+      "de",
+      "sk"
+    ],
+    "showLanguageSwitcher": false,
+    "translations": {
+      "cs": {
+        "tabs": {
+          "tab-pr-request": {
+            "title": "Žádost"
+          },
+          "tab-pr-approval": {
+            "title": "Schválení"
+          }
+        },
+        "sections": {
+          "sec-pr-progress": {
+            "title": "Průběh"
+          },
+          "sec-pr-item": {
+            "title": "Položka a dodavatel"
+          },
+          "sec-pr-approval": {
+            "title": "Rozhodnutí"
+          },
+          "sec-pr-history": {
+            "title": "Historie"
+          }
+        },
+        "fields": {
+          "widget_pr_stepper": {
+            "stepperTitle": "Stav žádanky",
+            "stepperSteps": {
+              "st-pending": "Čeká na schválení",
+              "st-approved": "Schváleno",
+              "st-ordered": "Objednáno",
+              "st-delivered": "Dodáno"
+            }
+          },
+          "Title": {
+            "customLabel": "Co nakupujeme",
+            "placeholder": "např. 3× monitor 27\""
+          },
+          "Supplier": {
+            "customLabel": "Dodavatel"
+          },
+          "PurchaseCategory": {
+            "customLabel": "Kategorie"
+          },
+          "Quantity": {
+            "customLabel": "Množství"
+          },
+          "UnitPrice": {
+            "customLabel": "Cena za kus"
+          },
+          "TotalAmount": {
+            "customLabel": "Celkem",
+            "description": "Počítá se automaticky."
+          },
+          "widget_pr_limit": {
+            "bannerTitle": "Nad schvalovací limit",
+            "bannerContent": "Částka přesahuje 100 000. Žádanku musí schválit i finanční ředitel, doplňte zdůvodnění."
+          },
+          "CostCenter": {
+            "customLabel": "Nákladové středisko"
+          },
+          "NeededBy": {
+            "customLabel": "Potřebujeme do"
+          },
+          "Justification": {
+            "customLabel": "Zdůvodnění"
+          },
+          "Approver": {
+            "customLabel": "Schvalovatel"
+          },
+          "Status": {
+            "customLabel": "Stav"
+          },
+          "ApproverComment": {
+            "customLabel": "Komentář schvalovatele"
+          },
+          "widget_pr_history": {
+            "customLabel": "Historie změn"
+          }
+        },
+        "customButtons": {
+          "btn-pr-approve": {
+            "label": "Schválit"
+          },
+          "btn-pr-reject": {
+            "label": "Zamítnout",
+            "confirmTitle": "Zamítnout žádanku",
+            "confirmMessage": "Opravdu chcete žádanku zamítnout? Doplňte prosím komentář."
+          }
+        }
+      },
+      "de": {
+        "tabs": {
+          "tab-pr-request": {
+            "title": "Anforderung"
+          },
+          "tab-pr-approval": {
+            "title": "Genehmigung"
+          }
+        },
+        "sections": {
+          "sec-pr-progress": {
+            "title": "Fortschritt"
+          },
+          "sec-pr-item": {
+            "title": "Artikel und Lieferant"
+          },
+          "sec-pr-approval": {
+            "title": "Entscheidung"
+          },
+          "sec-pr-history": {
+            "title": "Verlauf"
+          }
+        },
+        "fields": {
+          "widget_pr_stepper": {
+            "stepperTitle": "Status der Anforderung",
+            "stepperSteps": {
+              "st-pending": "Genehmigung ausstehend",
+              "st-approved": "Genehmigt",
+              "st-ordered": "Bestellt",
+              "st-delivered": "Geliefert"
+            }
+          },
+          "Title": {
+            "customLabel": "Was wird gekauft",
+            "placeholder": "z. B. 3× 27\"-Monitor"
+          },
+          "Supplier": {
+            "customLabel": "Lieferant"
+          },
+          "PurchaseCategory": {
+            "customLabel": "Kategorie"
+          },
+          "Quantity": {
+            "customLabel": "Menge"
+          },
+          "UnitPrice": {
+            "customLabel": "Stückpreis"
+          },
+          "TotalAmount": {
+            "customLabel": "Gesamt",
+            "description": "Wird automatisch berechnet."
+          },
+          "widget_pr_limit": {
+            "bannerTitle": "Über dem Genehmigungslimit",
+            "bannerContent": "Der Betrag übersteigt 100.000. Die Anforderung muss auch der Finanzvorstand genehmigen; bitte Begründung ergänzen."
+          },
+          "CostCenter": {
+            "customLabel": "Kostenstelle"
+          },
+          "NeededBy": {
+            "customLabel": "Benötigt bis"
+          },
+          "Justification": {
+            "customLabel": "Begründung"
+          },
+          "Approver": {
+            "customLabel": "Genehmiger"
+          },
+          "Status": {
+            "customLabel": "Status"
+          },
+          "ApproverComment": {
+            "customLabel": "Kommentar des Genehmigers"
+          },
+          "widget_pr_history": {
+            "customLabel": "Änderungsverlauf"
+          }
+        },
+        "customButtons": {
+          "btn-pr-approve": {
+            "label": "Genehmigen"
+          },
+          "btn-pr-reject": {
+            "label": "Ablehnen",
+            "confirmTitle": "Anforderung ablehnen",
+            "confirmMessage": "Möchten Sie die Anforderung wirklich ablehnen? Bitte einen Kommentar ergänzen."
+          }
+        }
+      },
+      "sk": {
+        "tabs": {
+          "tab-pr-request": {
+            "title": "Žiadosť"
+          },
+          "tab-pr-approval": {
+            "title": "Schválenie"
+          }
+        },
+        "sections": {
+          "sec-pr-progress": {
+            "title": "Priebeh"
+          },
+          "sec-pr-item": {
+            "title": "Položka a dodávateľ"
+          },
+          "sec-pr-approval": {
+            "title": "Rozhodnutie"
+          },
+          "sec-pr-history": {
+            "title": "História"
+          }
+        },
+        "fields": {
+          "widget_pr_stepper": {
+            "stepperTitle": "Stav žiadanky",
+            "stepperSteps": {
+              "st-pending": "Čaká na schválenie",
+              "st-approved": "Schválené",
+              "st-ordered": "Objednané",
+              "st-delivered": "Dodané"
+            }
+          },
+          "Title": {
+            "customLabel": "Čo nakupujeme",
+            "placeholder": "napr. 3× monitor 27\""
+          },
+          "Supplier": {
+            "customLabel": "Dodávateľ"
+          },
+          "PurchaseCategory": {
+            "customLabel": "Kategória"
+          },
+          "Quantity": {
+            "customLabel": "Množstvo"
+          },
+          "UnitPrice": {
+            "customLabel": "Cena za kus"
+          },
+          "TotalAmount": {
+            "customLabel": "Spolu",
+            "description": "Počíta sa automaticky."
+          },
+          "widget_pr_limit": {
+            "bannerTitle": "Nad schvaľovací limit",
+            "bannerContent": "Suma presahuje 100 000. Žiadanku musí schváliť aj finančný riaditeľ, doplňte zdôvodnenie."
+          },
+          "CostCenter": {
+            "customLabel": "Nákladové stredisko"
+          },
+          "NeededBy": {
+            "customLabel": "Potrebujeme do"
+          },
+          "Justification": {
+            "customLabel": "Zdôvodnenie"
+          },
+          "Approver": {
+            "customLabel": "Schvaľovateľ"
+          },
+          "Status": {
+            "customLabel": "Stav"
+          },
+          "ApproverComment": {
+            "customLabel": "Komentár schvaľovateľa"
+          },
+          "widget_pr_history": {
+            "customLabel": "História zmien"
+          }
+        },
+        "customButtons": {
+          "btn-pr-approve": {
+            "label": "Schváliť"
+          },
+          "btn-pr-reject": {
+            "label": "Zamietnuť",
+            "confirmTitle": "Zamietnuť žiadanku",
+            "confirmMessage": "Naozaj chcete žiadanku zamietnuť? Doplňte, prosím, komentár."
+          }
+        }
+      }
+    }
+  }
+}

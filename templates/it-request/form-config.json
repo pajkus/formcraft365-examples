@@ -1,0 +1,640 @@
+{
+  "displayLayout": "dialog",
+  "dialogMaxWidth": 920,
+  "tabs": [
+    {
+      "id": "tab-it-request",
+      "title": "Request",
+      "icon": "info",
+      "sections": [
+        {
+          "id": "sec-it-progress",
+          "title": "Progress",
+          "columns": 1,
+          "appearance": "plain",
+          "fields": [
+            {
+              "internalName": "widget_it_stepper",
+              "fieldType": "stepper",
+              "colSpan": 12,
+              "stepperConfig": {
+                "sourceField": "Status",
+                "title": "Ticket status",
+                "orientation": "horizontal",
+                "steps": [
+                  {
+                    "id": "st-new",
+                    "label": "New",
+                    "value": "New"
+                  },
+                  {
+                    "id": "st-progress",
+                    "label": "In progress",
+                    "value": "In progress"
+                  },
+                  {
+                    "id": "st-resolved",
+                    "label": "Resolved",
+                    "value": "Resolved"
+                  },
+                  {
+                    "id": "st-closed",
+                    "label": "Closed",
+                    "value": "Closed"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "sec-it-request",
+          "title": "What do you need",
+          "columns": 2,
+          "appearance": "card",
+          "fields": [
+            {
+              "internalName": "Title",
+              "customLabel": "Subject",
+              "fieldType": "text",
+              "defaultVisible": true,
+              "defaultRequired": true,
+              "colSpan": 12
+            },
+            {
+              "internalName": "RequestType",
+              "customLabel": "Request type",
+              "fieldType": "choice",
+              "options": [
+                "Hardware",
+                "Software",
+                "Access rights",
+                "Incident / outage",
+                "Other"
+              ],
+              "defaultVisible": true,
+              "defaultRequired": true,
+              "colSpan": 6,
+              "fieldProps": {
+                "choiceFormat": "dropdown"
+              }
+            },
+            {
+              "internalName": "Priority",
+              "customLabel": "Priority",
+              "fieldType": "choice",
+              "options": [
+                "Low",
+                "Normal",
+                "High",
+                "Critical"
+              ],
+              "defaultValue": "Normal",
+              "defaultVisible": true,
+              "colSpan": 6,
+              "fieldProps": {
+                "choiceFormat": "radio"
+              }
+            },
+            {
+              "internalName": "widget_it_critical",
+              "fieldType": "banner",
+              "defaultVisible": false,
+              "colSpan": 12,
+              "bannerConfig": {
+                "intent": "error",
+                "content": "Critical incident: after saving, please also call the service desk so work starts immediately."
+              }
+            },
+            {
+              "internalName": "Description",
+              "customLabel": "Description",
+              "fieldType": "multiline",
+              "placeholder": "What happened, since when, how many people are affected…",
+              "defaultVisible": true,
+              "defaultRequired": true,
+              "colSpan": 12
+            },
+            {
+              "internalName": "Device",
+              "customLabel": "Device / asset tag",
+              "fieldType": "text",
+              "defaultVisible": true,
+              "colSpan": 6
+            }
+          ]
+        },
+        {
+          "id": "sec-it-software",
+          "title": "Software",
+          "columns": 2,
+          "appearance": "card",
+          "visibilityConditions": [
+            {
+              "fieldInternalName": "RequestType",
+              "operator": "equals",
+              "value": "Software"
+            }
+          ],
+          "fields": [
+            {
+              "internalName": "SoftwareName",
+              "customLabel": "Software name and version",
+              "fieldType": "text",
+              "defaultVisible": true,
+              "colSpan": 6
+            },
+            {
+              "internalName": "LicenseNeeded",
+              "customLabel": "I need a new license",
+              "fieldType": "boolean",
+              "defaultVisible": true,
+              "colSpan": 6
+            }
+          ]
+        },
+        {
+          "id": "sec-it-access",
+          "title": "Access",
+          "columns": 2,
+          "appearance": "card",
+          "visibilityConditions": [
+            {
+              "fieldInternalName": "RequestType",
+              "operator": "equals",
+              "value": "Access rights"
+            }
+          ],
+          "fields": [
+            {
+              "internalName": "SystemName",
+              "customLabel": "System / application",
+              "fieldType": "text",
+              "defaultVisible": true,
+              "colSpan": 6
+            },
+            {
+              "internalName": "AccessLevel",
+              "customLabel": "Access level",
+              "fieldType": "choice",
+              "options": [
+                "Read",
+                "Edit",
+                "Administrator"
+              ],
+              "defaultVisible": true,
+              "colSpan": 6,
+              "fieldProps": {
+                "choiceFormat": "dropdown"
+              }
+            },
+            {
+              "internalName": "AccessUntil",
+              "customLabel": "Access until",
+              "fieldType": "date",
+              "defaultVisible": true,
+              "colSpan": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tab-it-resolution",
+      "title": "Resolution",
+      "icon": "task",
+      "visibilityConditions": [
+        {
+          "fieldInternalName": "$formMode",
+          "operator": "notEquals",
+          "value": "new"
+        }
+      ],
+      "sections": [
+        {
+          "id": "sec-it-resolution",
+          "title": "Assignee",
+          "columns": 2,
+          "appearance": "card",
+          "fields": [
+            {
+              "internalName": "AssignedTo",
+              "customLabel": "Assigned to",
+              "fieldType": "user",
+              "defaultVisible": true,
+              "colSpan": 6,
+              "peopleConfig": {
+                "allowMultiple": false,
+                "principalType": [
+                  "User"
+                ]
+              }
+            },
+            {
+              "internalName": "Status",
+              "customLabel": "Status",
+              "fieldType": "choice",
+              "options": [
+                "New",
+                "In progress",
+                "Waiting for user",
+                "Resolved",
+                "Closed"
+              ],
+              "defaultValue": "New",
+              "defaultVisible": true,
+              "colSpan": 6,
+              "fieldProps": {
+                "choiceFormat": "dropdown"
+              }
+            },
+            {
+              "internalName": "Resolution",
+              "customLabel": "Resolution",
+              "fieldType": "multiline",
+              "defaultVisible": true,
+              "colSpan": 12
+            },
+            {
+              "internalName": "ResolvedDate",
+              "customLabel": "Resolved on",
+              "fieldType": "date",
+              "defaultVisible": true,
+              "colSpan": 6
+            }
+          ]
+        },
+        {
+          "id": "sec-it-history",
+          "title": "History",
+          "columns": 1,
+          "appearance": "card",
+          "collapsible": true,
+          "fields": [
+            {
+              "internalName": "widget_it_history",
+              "customLabel": "History and comments",
+              "fieldType": "versionHistory",
+              "colSpan": 12,
+              "versionHistoryConfig": {
+                "showVersions": true,
+                "showComments": true,
+                "allowAddComment": true,
+                "maxItems": 15
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule-it-critical",
+      "name": "Critical priority",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "Priority",
+          "operator": "equals",
+          "value": "Critical"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "widget_it_critical",
+          "action": "setVisible",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "rule-it-resolved",
+      "name": "Resolution requires a description",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "Status",
+          "operator": "equals",
+          "value": "Resolved"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "Resolution",
+          "action": "setRequired",
+          "value": true
+        },
+        {
+          "targetFieldInternalName": "ResolvedDate",
+          "action": "setRequired",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "rule-it-closed",
+      "name": "Closed ticket is read-only",
+      "trigger": "onLoad",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "Status",
+          "operator": "equals",
+          "value": "Closed"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "tab:tab-it-request",
+          "action": "setReadOnly",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "i18nConfig": {
+    "defaultLocale": "en",
+    "enabledLocales": [
+      "cs",
+      "en",
+      "de",
+      "sk"
+    ],
+    "showLanguageSwitcher": false,
+    "translations": {
+      "cs": {
+        "tabs": {
+          "tab-it-request": {
+            "title": "Požadavek"
+          },
+          "tab-it-resolution": {
+            "title": "Řešení"
+          }
+        },
+        "sections": {
+          "sec-it-progress": {
+            "title": "Průběh"
+          },
+          "sec-it-request": {
+            "title": "Co potřebujete"
+          },
+          "sec-it-software": {
+            "title": "Software"
+          },
+          "sec-it-access": {
+            "title": "Přístup"
+          },
+          "sec-it-resolution": {
+            "title": "Řešitel"
+          },
+          "sec-it-history": {
+            "title": "Historie"
+          }
+        },
+        "fields": {
+          "widget_it_stepper": {
+            "stepperTitle": "Stav tiketu",
+            "stepperSteps": {
+              "st-new": "Nový",
+              "st-progress": "Řeší se",
+              "st-resolved": "Vyřešeno",
+              "st-closed": "Uzavřeno"
+            }
+          },
+          "Title": {
+            "customLabel": "Předmět"
+          },
+          "RequestType": {
+            "customLabel": "Typ požadavku"
+          },
+          "Priority": {
+            "customLabel": "Priorita"
+          },
+          "widget_it_critical": {
+            "bannerContent": "Kritický incident: po uložení volejte také servisní linku, aby se řešení zahájilo okamžitě."
+          },
+          "Description": {
+            "customLabel": "Popis",
+            "placeholder": "Co se stalo, od kdy, kolika lidí se to týká…"
+          },
+          "Device": {
+            "customLabel": "Zařízení / inventární číslo"
+          },
+          "SoftwareName": {
+            "customLabel": "Název a verze softwaru"
+          },
+          "LicenseNeeded": {
+            "customLabel": "Potřebuji novou licenci"
+          },
+          "SystemName": {
+            "customLabel": "Systém / aplikace"
+          },
+          "AccessLevel": {
+            "customLabel": "Úroveň přístupu"
+          },
+          "AccessUntil": {
+            "customLabel": "Přístup do"
+          },
+          "AssignedTo": {
+            "customLabel": "Řešitel"
+          },
+          "Status": {
+            "customLabel": "Stav"
+          },
+          "Resolution": {
+            "customLabel": "Řešení"
+          },
+          "ResolvedDate": {
+            "customLabel": "Datum vyřešení"
+          },
+          "widget_it_history": {
+            "customLabel": "Historie a komentáře"
+          }
+        }
+      },
+      "de": {
+        "tabs": {
+          "tab-it-request": {
+            "title": "Anfrage"
+          },
+          "tab-it-resolution": {
+            "title": "Lösung"
+          }
+        },
+        "sections": {
+          "sec-it-progress": {
+            "title": "Fortschritt"
+          },
+          "sec-it-request": {
+            "title": "Was benötigen Sie"
+          },
+          "sec-it-software": {
+            "title": "Software"
+          },
+          "sec-it-access": {
+            "title": "Zugriff"
+          },
+          "sec-it-resolution": {
+            "title": "Bearbeiter"
+          },
+          "sec-it-history": {
+            "title": "Verlauf"
+          }
+        },
+        "fields": {
+          "widget_it_stepper": {
+            "stepperTitle": "Ticketstatus",
+            "stepperSteps": {
+              "st-new": "Neu",
+              "st-progress": "In Bearbeitung",
+              "st-resolved": "Gelöst",
+              "st-closed": "Geschlossen"
+            }
+          },
+          "Title": {
+            "customLabel": "Betreff"
+          },
+          "RequestType": {
+            "customLabel": "Anfragetyp"
+          },
+          "Priority": {
+            "customLabel": "Priorität"
+          },
+          "widget_it_critical": {
+            "bannerContent": "Kritische Störung: Rufen Sie nach dem Speichern bitte auch den Service Desk an, damit sofort begonnen wird."
+          },
+          "Description": {
+            "customLabel": "Beschreibung",
+            "placeholder": "Was ist passiert, seit wann, wie viele sind betroffen…"
+          },
+          "Device": {
+            "customLabel": "Gerät / Inventarnummer"
+          },
+          "SoftwareName": {
+            "customLabel": "Softwarename und Version"
+          },
+          "LicenseNeeded": {
+            "customLabel": "Ich benötige eine neue Lizenz"
+          },
+          "SystemName": {
+            "customLabel": "System / Anwendung"
+          },
+          "AccessLevel": {
+            "customLabel": "Zugriffsebene"
+          },
+          "AccessUntil": {
+            "customLabel": "Zugriff bis"
+          },
+          "AssignedTo": {
+            "customLabel": "Zugewiesen an"
+          },
+          "Status": {
+            "customLabel": "Status"
+          },
+          "Resolution": {
+            "customLabel": "Lösung"
+          },
+          "ResolvedDate": {
+            "customLabel": "Gelöst am"
+          },
+          "widget_it_history": {
+            "customLabel": "Verlauf und Kommentare"
+          }
+        }
+      },
+      "sk": {
+        "tabs": {
+          "tab-it-request": {
+            "title": "Požiadavka"
+          },
+          "tab-it-resolution": {
+            "title": "Riešenie"
+          }
+        },
+        "sections": {
+          "sec-it-progress": {
+            "title": "Priebeh"
+          },
+          "sec-it-request": {
+            "title": "Čo potrebujete"
+          },
+          "sec-it-software": {
+            "title": "Softvér"
+          },
+          "sec-it-access": {
+            "title": "Prístup"
+          },
+          "sec-it-resolution": {
+            "title": "Riešiteľ"
+          },
+          "sec-it-history": {
+            "title": "História"
+          }
+        },
+        "fields": {
+          "widget_it_stepper": {
+            "stepperTitle": "Stav tiketu",
+            "stepperSteps": {
+              "st-new": "Nový",
+              "st-progress": "Rieši sa",
+              "st-resolved": "Vyriešené",
+              "st-closed": "Uzavreté"
+            }
+          },
+          "Title": {
+            "customLabel": "Predmet"
+          },
+          "RequestType": {
+            "customLabel": "Typ požiadavky"
+          },
+          "Priority": {
+            "customLabel": "Priorita"
+          },
+          "widget_it_critical": {
+            "bannerContent": "Kritický incident: po uložení volajte aj servisnú linku, aby sa riešenie začalo okamžite."
+          },
+          "Description": {
+            "customLabel": "Popis",
+            "placeholder": "Čo sa stalo, odkedy, koľkých ľudí sa to týka…"
+          },
+          "Device": {
+            "customLabel": "Zariadenie / inventárne číslo"
+          },
+          "SoftwareName": {
+            "customLabel": "Názov a verzia softvéru"
+          },
+          "LicenseNeeded": {
+            "customLabel": "Potrebujem novú licenciu"
+          },
+          "SystemName": {
+            "customLabel": "Systém / aplikácia"
+          },
+          "AccessLevel": {
+            "customLabel": "Úroveň prístupu"
+          },
+          "AccessUntil": {
+            "customLabel": "Prístup do"
+          },
+          "AssignedTo": {
+            "customLabel": "Riešiteľ"
+          },
+          "Status": {
+            "customLabel": "Stav"
+          },
+          "Resolution": {
+            "customLabel": "Riešenie"
+          },
+          "ResolvedDate": {
+            "customLabel": "Dátum vyriešenia"
+          },
+          "widget_it_history": {
+            "customLabel": "História a komentáre"
+          }
+        }
+      }
+    }
+  }
+}

@@ -36,7 +36,16 @@ Real-world **SharePoint Online** form configurations (JSON), 1-command demo prov
 | **[Purchase Request](examples/purchase-request/)** | Process Stepper, **Repeating Table** with VAT & total rollups, KPI tile, 1:N Related Tasks & Documents, quick-approve button in Display mode | [README](examples/purchase-request/README.md) · [form-config.json](examples/purchase-request/form-config.json) |
 | **[IT Helpdesk Ticket](examples/it-helpdesk/)** | Tabbed layout, priority-driven visibility & required rules, SLA warning banner, internal IT-only resolution section, quick-resolve action | [README](examples/it-helpdesk/README.md) · [form-config.json](examples/it-helpdesk/form-config.json) |
 
-### 2. PowerShell Provisioning, Migration & Admin Scripts (`scripts/`)
+### 2. Built-in 12-Template Gallery (`templates/`)
+
+Browse live SharePoint Online screenshots, column schemas, and ready-to-import configs for all **12 built-in templates** (5 Free Community + 7 Pro, available in EN / CS / DE / SK with 1-click automatic column creation inside the designer):
+
+👉 **[Open the full 12-Template Visual Gallery (`templates/README.md`)](templates/README.md)**
+
+- **Community (Free):** [Purchase Request](templates/purchase-request/README.md) · [Leave Request](templates/leave-request/README.md) · [IT Helpdesk](templates/it-request/README.md) · [Visitor Registration](templates/visitor-registration/README.md) · [Meeting Minutes (Repeating Table)](templates/meeting-minutes/README.md)
+- **Pro Showcase:** [Employee Onboarding (Step Wizard)](templates/employee-onboarding/README.md) · [Travel & Expense (Repeating Table)](templates/travel-expense/README.md) · [Contract Approval](templates/contract-approval/README.md) · [Document Approval](templates/document-approval/README.md) · [Change Request](templates/change-request/README.md) · [Customer Complaint](templates/customer-complaint/README.md) · [Asset Handover](templates/asset-handover/README.md)
+
+### 3. PowerShell Provisioning, Migration & Admin Scripts (`scripts/`)
 
 | Script | Purpose |
 |---|---|
@@ -44,7 +53,7 @@ Real-world **SharePoint Online** form configurations (JSON), 1-command demo prov
 | **[`Export-SP2013FormForAI.ps1`](scripts/Export-SP2013FormForAI.ps1)** | Exports a legacy SharePoint list's **column schema, choices, and attached JSLink / custom scripts** (zero list item data!) into a clean Markdown prompt bundle for the FormCraft 365 AI Assistant. |
 | **[`Get-FormCraftInventory.ps1`](scripts/Get-FormCraftInventory.ps1)** | Optional tenant-wide SharePoint governance script that scans sites/lists and exports an inventory (CSV/JSON) of deployed FormCraft 365 forms and Storage Lock status. |
 
-### 3. Migration Guides (`docs/`)
+### 4. Migration Guides (`docs/`)
 
 - **[InfoPath & SharePoint 2013 → FormCraft 365 Feature Mapping](docs/infopath-to-formcraft-mapping.md)** — 1:1 mapping of InfoPath views, Repeating Tables, formatting/validation rules, secondary data connections, User Profile lookups, and print views. Also see [formcraft365.com/infopath-alternative](https://formcraft365.com/infopath-alternative?utm_source=github&utm_medium=repo&utm_campaign=examples).
 
