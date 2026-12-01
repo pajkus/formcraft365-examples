@@ -32,6 +32,7 @@ Real-world **SharePoint Online** form configurations (JSON), 1-command demo prov
 
 | Example | Highlights | Files |
 |---|---|---|
+| **[⭐ InfoPath `.xsn` → FormCraft 365 (KAIZEN Migration)](examples/infopath-kaizen-migration/)** | **Real 2012 InfoPath Before/After:** 90-field / 142 `xsl:if` single-page `.xsn` modernized into **5 role-based tabs**, Teal brand theme, Chevron Stepper, 3 KPI tiles, dynamic Repeating Table (replacing 6 static rows), and `A+B+C` scoring | [README (Before/After)](examples/infopath-kaizen-migration/README.md) · [form-config.json](examples/infopath-kaizen-migration/form-config.json) |
 | **[⭐ Project & Budget Hub (Full Showcase)](examples/project-portfolio/)** | **Full widget palette:** custom blue brand theme, Chevron Stepper, 3 live KPI tiles, **formatted 1:N Tasks** (badges, progress bars, past-due alerts), **inline PDF preview**, Repeating Table with `SUM`, and quick-update buttons | [README (3 screens)](examples/project-portfolio/README.md) · [form-config.json](examples/project-portfolio/form-config.json) |
 | **[Invoice Approval (SP 2013 → Modern SPFx)](examples/invoice-approval/)** | Multi-step approval, **inline PDF invoice preview** next to fields, User Profile manager routing, role-based Approve/Reject buttons, on-save Task creation (0 Power Automate flows, 0 lines of JS) | [README](examples/invoice-approval/README.md) · [form-config.json](examples/invoice-approval/form-config.json) |
 | **[Purchase Request](examples/purchase-request/)** | Process Stepper, **Repeating Table** with VAT & total rollups, KPI tile, 1:N Related Tasks & Documents, quick-approve button in Display mode | [README](examples/purchase-request/README.md) · [form-config.json](examples/purchase-request/form-config.json) |
@@ -51,6 +52,7 @@ Browse live SharePoint Online screenshots, column schemas, and ready-to-import c
 | Script | Purpose |
 |---|---|
 | **[`Deploy-FormCraftExample.ps1`](scripts/Deploy-FormCraftExample.ps1)** | **1-command demo setup:** automatically provisions all SharePoint lists, libraries, lookups, and columns needed for `invoice-approval`, `purchase-request`, or `it-helpdesk`. |
+| **[`Convert-InfoPathXsnForAI.ps1`](scripts/Convert-InfoPathXsnForAI.ps1)** | **Zero-InfoPath `.xsn` extractor:** unpacks any InfoPath `.xsn` CAB archive locally (no InfoPath Designer required), extracts `myschema.xsd` fields, view labels, and `xsl:if` logic — stripping internal URLs and item data — into a clean Markdown blueprint for the FormCraft 365 AI Assistant. |
 | **[`Export-SP2013FormForAI.ps1`](scripts/Export-SP2013FormForAI.ps1)** | Exports a legacy SharePoint list's **column schema, choices, and attached JSLink / custom scripts** (zero list item data!) into a clean Markdown prompt bundle for the FormCraft 365 AI Assistant. |
 | **[`Get-FormCraftInventory.ps1`](scripts/Get-FormCraftInventory.ps1)** | Optional tenant-wide SharePoint governance script that scans sites/lists and exports an inventory (CSV/JSON) of deployed FormCraft 365 forms and Storage Lock status. |
 
