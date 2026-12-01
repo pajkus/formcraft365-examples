@@ -56,7 +56,11 @@ Browse live SharePoint Online screenshots, column schemas, and ready-to-import c
 | **[`Export-SP2013FormForAI.ps1`](scripts/Export-SP2013FormForAI.ps1)** | Exports a legacy SharePoint list's **column schema, choices, and attached JSLink / custom scripts** (zero list item data!) into a clean Markdown prompt bundle for the FormCraft 365 AI Assistant. |
 | **[`Get-FormCraftInventory.ps1`](scripts/Get-FormCraftInventory.ps1)** | Optional tenant-wide SharePoint governance script that scans sites/lists and exports an inventory (CSV/JSON) of deployed FormCraft 365 forms and Storage Lock status. |
 
-### 4. Migration Guides (`docs/`)
+### 4. AI Agent Skill for Claude Code, Cursor & Antigravity (`skills/`)
+
+- **[`skills/formcraft365-form-designer/`](skills/formcraft365-form-designer/README.md)** — Official open-source **AI Agent Skill** (auto-synced with FormCraft 365 **v1.128.0** schema on every release). Drop it into Claude Code, Cursor, Antigravity, or Codex so your AI agent generates valid `FormConfig` JSON from SharePoint column metadata or `Convert-InfoPathXsnForAI.ps1` exports on the first try.
+
+### 5. Migration Guides (`docs/`)
 
 - **[InfoPath & SharePoint 2013 → FormCraft 365 Feature Mapping](docs/infopath-to-formcraft-mapping.md)** — 1:1 mapping of InfoPath views, Repeating Tables, formatting/validation rules, secondary data connections, User Profile lookups, and print views. Also see [formcraft365.com/infopath-alternative](https://formcraft365.com/infopath-alternative?utm_source=github&utm_medium=repo&utm_campaign=examples).
 
