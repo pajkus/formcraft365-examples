@@ -1,0 +1,124 @@
+{
+  "version": "1.127.0",
+  "listTitle": "IT Tickets",
+  "i18nConfig": {
+    "defaultLocale": "en",
+    "enabledLocales": ["en"]
+  },
+  "displayLayout": "dialog",
+  "dialogMaxWidth": 1040,
+  "theme": {
+    "preset": "corporate-blue",
+    "brandColor": "#0F6CBD",
+    "cornerRadius": "rounded",
+    "sectionStyle": "card",
+    "headerAccent": true
+  },
+  "commandBarConfig": {
+    "enabled": true,
+    "showBack": true,
+    "showEdit": true,
+    "showSave": true,
+    "showCancel": true,
+    "showPrint": true,
+    "showDesigner": true
+  },
+  "customButtons": [
+    {
+      "id": "btn-resolve",
+      "label": "Mark Resolved",
+      "icon": "Checkmark",
+      "appearance": "primary",
+      "placements": ["commandBar"],
+      "showInModes": ["edit", "display"],
+      "writeMode": "quickUpdate",
+      "conditionMatch": "all",
+      "conditions": [
+        { "fieldInternalName": "Status", "operator": "notEquals", "value": "Resolved" }
+      ],
+      "confirmTitle": "Resolve ticket",
+      "confirmMessage": "Mark ticket \"{Title}\" as Resolved?",
+      "actions": [
+        { "type": "setValue", "fieldInternalName": "Status", "value": "Resolved" }
+      ],
+      "submitForm": true
+    }
+  ],
+  "tabs": [
+    {
+      "id": "tab-ticket",
+      "title": "Ticket Details",
+      "icon": "TicketDiagonal",
+      "sections": [
+        {
+          "id": "sec-overview",
+          "title": "Issue Overview",
+          "columns": 12,
+          "fields": [
+            {
+              "internalName": "__banner_critical",
+              "fieldType": "banner",
+              "colSpan": 12,
+              "bannerConfig": {
+                "intent": "warning",
+                "title": "Critical Priority (2h SLA)",
+                "content": "Please provide the number of affected users so the on-call team can prioritize response."
+              }
+            },
+            { "internalName": "Title", "label": "Summary", "colSpan": 8 },
+            { "internalName": "Status", "colSpan": 4 },
+            { "internalName": "Category", "colSpan": 4 },
+            { "internalName": "Priority", "colSpan": 4 },
+            { "internalName": "AffectedUsers", "label": "Affected Users", "colSpan": 4 },
+            { "internalName": "Description", "colSpan": 12 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tab-resolution",
+      "title": "IT Resolution",
+      "icon": "Wrench",
+      "sections": [
+        {
+          "id": "sec-it",
+          "title": "Assignment & Resolution",
+          "columns": 12,
+          "fields": [
+            { "internalName": "AssignedTo", "colSpan": 6 },
+            { "internalName": "DueDate", "colSpan": 6 },
+            { "internalName": "ResolutionNotes", "colSpan": 12 }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule-critical-sla",
+      "name": "Show SLA banner & require Affected Users for Critical tickets",
+      "trigger": "onChange",
+      "conditionMatch": "all",
+      "conditions": [
+        { "fieldInternalName": "Priority", "operator": "equals", "value": "Critical" }
+      ],
+      "actions": [
+        { "type": "show", "target": "__banner_critical" },
+        { "type": "require", "target": "AffectedUsers" }
+      ]
+    },
+    {
+      "id": "rule-require-resolution",
+      "name": "Block saving as Resolved without Resolution Notes",
+      "trigger": "onSave",
+      "conditionMatch": "all",
+      "conditions": [
+        { "fieldInternalName": "Status", "operator": "equals", "value": "Resolved" },
+        { "fieldInternalName": "ResolutionNotes", "operator": "isEmpty" }
+      ],
+      "actions": [
+        { "type": "blockSave", "message": "Please fill in Resolution Notes before marking the ticket as Resolved." }
+      ]
+    }
+  ]
+}

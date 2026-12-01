@@ -1,0 +1,852 @@
+{
+  "version": "1.101.1",
+  "listTitle": "Purchase requests",
+  "i18nConfig": {
+    "defaultLocale": "en",
+    "enabledLocales": [
+      "en"
+    ]
+  },
+  "displayLayout": "dialog",
+  "dialogMaxWidth": 1120,
+  "theme": {
+    "preset": "corporate-blue",
+    "brandColor": "#0F6CBD",
+    "cornerRadius": "rounded",
+    "sectionStyle": "card",
+    "headerAccent": true
+  },
+  "commandBarConfig": {
+    "enabled": true,
+    "showBack": true,
+    "showEdit": true,
+    "showSave": true,
+    "showCancel": true,
+    "showPrint": true,
+    "showDesigner": true
+  },
+  "customButtons": [
+    {
+      "id": "btn-submit-approval",
+      "label": "Submit for Approval",
+      "icon": "Send",
+      "appearance": "primary",
+      "placements": [
+        "commandBar",
+        "footer"
+      ],
+      "showInModes": [
+        "edit",
+        "new"
+      ],
+      "conditionMatch": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "Status",
+          "operator": "equals",
+          "value": "Draft"
+        }
+      ],
+      "confirmTitle": "Submit {Title}",
+      "confirmMessage": "Send request {RequestNumber} ({PriceWithVat} USD) to {Approver} for approval?",
+      "actions": [
+        {
+          "type": "setValue",
+          "fieldInternalName": "Status",
+          "value": "Pending approval"
+        }
+      ],
+      "submitForm": true
+    },
+    {
+      "id": "btn-approve-quick",
+      "label": "Approve",
+      "icon": "Checkmark",
+      "appearance": "primary",
+      "placements": [
+        "commandBar"
+      ],
+      "showInModes": [
+        "display",
+        "edit"
+      ],
+      "writeMode": "quickUpdate",
+      "conditionMatch": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "Status",
+          "operator": "equals",
+          "value": "Pending approval"
+        }
+      ],
+      "confirmTitle": "Approve request",
+      "confirmMessage": "Approve {Title} ({PriceWithVat} USD)?",
+      "actions": [
+        {
+          "type": "setValue",
+          "fieldInternalName": "Status",
+          "value": "Approved"
+        }
+      ],
+      "submitForm": false
+    }
+  ],
+  "variables": [
+    {
+      "id": "var_sup_pref",
+      "name": "var_supplier_preferred",
+      "label": "Preferred supplier",
+      "kind": "list",
+      "source": {
+        "listId": "df87271a-49d9-4ea6-9859-f33991cd10f0",
+        "listTitle": "Suppliers"
+      },
+      "filter": {
+        "logicalOperator": "and",
+        "conditions": [
+          {
+            "field": "ID",
+            "operator": "eq",
+            "valueSource": "formField",
+            "formField": "Supplier"
+          }
+        ]
+      },
+      "result": "value",
+      "column": "IsPreferred",
+      "valueType": "boolean",
+      "waitBeforeOpen": false
+    },
+    {
+      "id": "var_sup_email",
+      "name": "var_supplier_email",
+      "label": "Supplier email",
+      "kind": "list",
+      "fromVariable": "var_sup_pref",
+      "source": {
+        "listId": "df87271a-49d9-4ea6-9859-f33991cd10f0",
+        "listTitle": "Suppliers"
+      },
+      "filter": {
+        "logicalOperator": "and",
+        "conditions": [
+          {
+            "field": "ID",
+            "operator": "eq",
+            "valueSource": "formField",
+            "formField": "Supplier"
+          }
+        ]
+      },
+      "result": "value",
+      "column": "ContactEmail",
+      "valueType": "text",
+      "waitBeforeOpen": false
+    },
+    {
+      "id": "var_open_tasks",
+      "name": "var_open_tasks",
+      "label": "Open approval tasks",
+      "kind": "list",
+      "source": {
+        "listId": "af9d10bf-1bfd-4a57-b902-51d39cd99887",
+        "listTitle": "Approval tasks"
+      },
+      "filter": {
+        "logicalOperator": "and",
+        "conditions": [
+          {
+            "field": "Request",
+            "operator": "eq",
+            "valueSource": "formField",
+            "formField": "ID"
+          },
+          {
+            "field": "TaskStatus",
+            "operator": "ne",
+            "valueSource": "static",
+            "value": "Completed"
+          }
+        ]
+      },
+      "result": "count",
+      "waitBeforeOpen": false
+    }
+  ],
+  "tabs": [
+    {
+      "id": "tab-overview",
+      "title": "Overview",
+      "icon": "Document",
+      "sections": [
+        {
+          "id": "sec-progress",
+          "title": "Approval progress",
+          "columns": 1,
+          "collapsible": false,
+          "fields": [
+            {
+              "internalName": "__stepper_status",
+              "fieldType": "stepper",
+              "colSpan": 12,
+              "stepperConfig": {
+                "sourceField": "Status",
+                "title": "Request lifecycle",
+                "shape": "chevron",
+                "orientation": "horizontal",
+                "interactive": true,
+                "confirmStepChange": true,
+                "confirmMessage": "Move request status to {step}?",
+                "steps": [
+                  {
+                    "id": "s-draft",
+                    "label": "Draft",
+                    "value": "Draft"
+                  },
+                  {
+                    "id": "s-pending",
+                    "label": "Pending approval",
+                    "value": "Pending approval"
+                  },
+                  {
+                    "id": "s-approved",
+                    "label": "Approved",
+                    "value": "Approved"
+                  },
+                  {
+                    "id": "s-rejected",
+                    "label": "Rejected",
+                    "value": "Rejected"
+                  }
+                ]
+              }
+            },
+            {
+              "internalName": "__banner_rejected",
+              "fieldType": "banner",
+              "colSpan": 12,
+              "defaultVisible": false,
+              "bannerConfig": {
+                "intent": "error",
+                "title": "Request Rejected",
+                "content": "Reason: {RejectionReason}"
+              }
+            },
+            {
+              "internalName": "__banner_high_value",
+              "fieldType": "banner",
+              "colSpan": 12,
+              "defaultVisible": false,
+              "bannerConfig": {
+                "intent": "warning",
+                "title": "High-value request ({PriceWithVat} USD)",
+                "content": "Estimated amount exceeds 100,000 — ensure supporting quotes are attached in Tasks & Documents. Open approval tasks: {var:var_open_tasks}."
+              }
+            },
+            {
+              "internalName": "__banner_preferred_supplier",
+              "fieldType": "banner",
+              "colSpan": 12,
+              "defaultVisible": false,
+              "bannerConfig": {
+                "intent": "success",
+                "title": "Preferred supplier",
+                "content": "Selected supplier has preferred status (contact: {var:var_supplier_email})."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sec-details",
+          "title": "Request details",
+          "description": "Request {RequestNumber} · Open approval tasks: {var:var_open_tasks}",
+          "columns": 2,
+          "collapsible": true,
+          "fields": [
+            {
+              "internalName": "RequestNumber",
+              "customLabel": "Request #",
+              "fieldType": "text",
+              "colSpan": 4,
+              "defaultReadOnly": true
+            },
+            {
+              "internalName": "Title",
+              "customLabel": "Request title",
+              "fieldType": "text",
+              "colSpan": 8,
+              "defaultRequired": true
+            },
+            {
+              "internalName": "Status",
+              "customLabel": "Status",
+              "fieldType": "choice",
+              "options": [
+                "Draft",
+                "Pending approval",
+                "Approved",
+                "Rejected"
+              ],
+              "colSpan": 4,
+              "choiceColors": {
+                "Draft": "informative",
+                "Pending approval": "warning",
+                "Approved": "success",
+                "Rejected": "danger"
+              }
+            },
+            {
+              "internalName": "Priority",
+              "customLabel": "Priority",
+              "fieldType": "choice",
+              "options": [
+                "Low",
+                "Normal",
+                "Critical"
+              ],
+              "colSpan": 4,
+              "choiceColors": {
+                "Low": "informative",
+                "Normal": "brand",
+                "Critical": "danger"
+              }
+            },
+            {
+              "internalName": "Department",
+              "customLabel": "Department",
+              "fieldType": "choice",
+              "options": [
+                "IT",
+                "Finance",
+                "HR",
+                "Operations",
+                "Marketing"
+              ],
+              "colSpan": 4
+            },
+            {
+              "internalName": "Category",
+              "customLabel": "Category",
+              "fieldType": "lookup",
+              "colSpan": 6,
+              "lookupConfig": {
+                "lookupListId": "071739a4-c157-44b9-a6a5-72a9be648941",
+                "lookupField": "Title"
+              }
+            },
+            {
+              "internalName": "Subcategory",
+              "customLabel": "Subcategory (Cascading)",
+              "labelTooltip": "Filtered automatically by the selected Category",
+              "fieldType": "lookup",
+              "colSpan": 6,
+              "lookupConfig": {
+                "lookupListId": "REPLACE_WITH_PURCHASE_SUBCATEGORIES_GUID",
+                "lookupField": "Title",
+                "dependsOnField": "Category",
+                "filterByField": "CategoryId"
+              }
+            },
+            {
+              "internalName": "Supplier",
+              "customLabel": "Supplier",
+              "description": "Supplier contact: {var:var_supplier_email}",
+              "fieldType": "lookup",
+              "colSpan": 6,
+              "lookupConfig": {
+                "lookupListId": "df87271a-49d9-4ea6-9859-f33991cd10f0",
+                "lookupField": "Title"
+              }
+            },
+            {
+              "internalName": "Approver",
+              "customLabel": "Approver",
+              "fieldType": "user",
+              "colSpan": 6
+            },
+            {
+              "internalName": "DueDate",
+              "customLabel": "Due date",
+              "fieldType": "date",
+              "colSpan": 4,
+              "displayFormat": {
+                "date": {
+                  "mode": "date"
+                }
+              }
+            },
+            {
+              "internalName": "DaysToDue",
+              "customLabel": "Days remaining",
+              "labelTooltip": "Calendar days remaining until the requested due date",
+              "fieldType": "number",
+              "colSpan": 4,
+              "defaultReadOnly": true,
+              "displayFormat": {
+                "number": {
+                  "decimals": 0,
+                  "suffix": " d"
+                }
+              }
+            },
+            {
+              "internalName": "__kpi_total",
+              "fieldType": "kpi",
+              "colSpan": 4,
+              "kpiConfig": {
+                "mode": "tile",
+                "sourceField": "PriceWithVat",
+                "title": "Total incl. VAT",
+                "unit": "USD",
+                "defaultColor": "brand"
+              }
+            },
+            {
+              "internalName": "RejectionReason",
+              "customLabel": "Rejection reason",
+              "fieldType": "multiline",
+              "richText": true,
+              "colSpan": 12
+            }
+          ]
+        },
+        {
+          "id": "sec-items",
+          "title": "Line items & Budget",
+          "columns": 2,
+          "collapsible": true,
+          "fields": [
+            {
+              "internalName": "ItemsJson",
+              "customLabel": "Requested items",
+              "fieldType": "repeatingTable",
+              "colSpan": 12,
+              "repeatingTableConfig": {
+                "addRowLabel": "Add line item",
+                "columns": [
+                  {
+                    "id": "col-item",
+                    "key": "item",
+                    "label": "Item",
+                    "type": "text",
+                    "required": true
+                  },
+                  {
+                    "id": "col-qty",
+                    "key": "qty",
+                    "label": "Qty",
+                    "type": "number",
+                    "defaultValue": 1,
+                    "width": 90
+                  },
+                  {
+                    "id": "col-price",
+                    "key": "unitPrice",
+                    "label": "Unit price",
+                    "type": "number",
+                    "summary": "sum",
+                    "width": 130
+                  },
+                  {
+                    "id": "col-note",
+                    "key": "note",
+                    "label": "Note",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "internalName": "EstimatedPrice",
+              "customLabel": "Estimated price (excl. VAT)",
+              "fieldType": "number",
+              "colSpan": 4,
+              "displayFormat": {
+                "number": {
+                  "decimals": 0,
+                  "thousandsSeparator": true,
+                  "suffix": " USD"
+                }
+              }
+            },
+            {
+              "internalName": "VatPercent",
+              "customLabel": "VAT %",
+              "fieldType": "number",
+              "colSpan": 4,
+              "defaultValue": 21
+            },
+            {
+              "internalName": "PriceWithVat",
+              "customLabel": "Price with VAT",
+              "fieldType": "number",
+              "colSpan": 4,
+              "defaultReadOnly": true,
+              "displayFormat": {
+                "number": {
+                  "decimals": 0,
+                  "thousandsSeparator": true,
+                  "suffix": " USD"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tab-related",
+      "title": "Tasks & Documents",
+      "icon": "Attach",
+      "sections": [
+        {
+          "id": "sec-tasks",
+          "title": "Approval tasks",
+          "columns": 1,
+          "fields": [
+            {
+              "internalName": "__rel_tasks",
+              "fieldType": "relatedItems",
+              "colSpan": 12,
+              "relatedItemsConfig": {
+                "targetListId": "af9d10bf-1bfd-4a57-b902-51d39cd99887",
+                "targetListTitle": "Approval tasks",
+                "foreignKeyField": "Request",
+                "sourceKeyField": "@itemId",
+                "viewFields": [
+                  "Title",
+                  "TaskStatus",
+                  "PercentComplete",
+                  "TaskDueDate",
+                  "AssignedTo"
+                ],
+                "columnFormatting": {
+                  "TaskStatus": {
+                    "kind": "badge",
+                    "style": "soft",
+                    "rules": [
+                      { "value": "Completed", "color": "success" },
+                      { "value": "In Progress", "color": "warning" },
+                      { "value": "Not Started", "color": "neutral" }
+                    ]
+                  },
+                  "PercentComplete": {
+                    "kind": "progress",
+                    "max": 100,
+                    "color": "brand"
+                  },
+                  "TaskDueDate": {
+                    "kind": "due",
+                    "statusField": "TaskStatus",
+                    "completedValues": ["Completed"],
+                    "warnDays": 3
+                  }
+                },
+                "enableSearch": true,
+                "allowAddNew": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "sec-docs",
+          "title": "Offer documents",
+          "columns": 1,
+          "fields": [
+            {
+              "internalName": "__rel_docs",
+              "fieldType": "relatedDocuments",
+              "colSpan": 12,
+              "relatedDocumentsConfig": {
+                "libraryId": "160da29b-0194-4235-a012-d7188507403e",
+                "libraryTitle": "Offer documents",
+                "mappingMode": "metadata",
+                "foreignKeyField": "Request",
+                "sourceKeyField": "@itemId",
+                "viewFields": [
+                  "name",
+                  "DocumentType",
+                  "Amount",
+                  "size"
+                ],
+                "enableSearch": true,
+                "allowDisplayView": true,
+                "allowUpload": true,
+                "allowDelete": true,
+                "enableHoverPreview": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tab-history",
+      "title": "History",
+      "icon": "History",
+      "sections": [
+        {
+          "id": "sec-history",
+          "title": "Audit & Comments",
+          "columns": 1,
+          "fields": [
+            {
+              "internalName": "__history",
+              "fieldType": "versionHistory",
+              "colSpan": 12,
+              "versionHistoryConfig": {
+                "showVersions": true,
+                "showComments": true,
+                "allowAddComment": true,
+                "maxItems": 15
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule-rejection-show",
+      "name": "Show rejection reason and banner when Rejected",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "Status",
+          "operator": "equals",
+          "value": "Rejected"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "RejectionReason",
+          "action": "setVisible",
+          "value": true
+        },
+        {
+          "targetFieldInternalName": "RejectionReason",
+          "action": "setRequired",
+          "value": true
+        },
+        {
+          "targetFieldInternalName": "__banner_rejected",
+          "action": "setVisible",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "rule-rejection-hide",
+      "name": "Hide rejection reason and banner when not Rejected",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "Status",
+          "operator": "notEquals",
+          "value": "Rejected"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "RejectionReason",
+          "action": "setVisible",
+          "value": false
+        },
+        {
+          "targetFieldInternalName": "RejectionReason",
+          "action": "setRequired",
+          "value": false
+        },
+        {
+          "targetFieldInternalName": "__banner_rejected",
+          "action": "setVisible",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "rule-high-value-show",
+      "name": "Show high-value banner above 100,000",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "EstimatedPrice",
+          "operator": "greaterThan",
+          "value": 100000
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "__banner_high_value",
+          "action": "setVisible",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "rule-high-value-hide",
+      "name": "Hide high-value banner at or below 100,000",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "EstimatedPrice",
+          "operator": "lessThan",
+          "value": 100001
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "__banner_high_value",
+          "action": "setVisible",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "rule-preferred-supplier-show",
+      "name": "Show preferred supplier banner",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "$var:var_supplier_preferred",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "__banner_preferred_supplier",
+          "action": "setVisible",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "rule-preferred-supplier-hide",
+      "name": "Hide preferred supplier banner",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "$var:var_supplier_preferred",
+          "operator": "notEquals",
+          "value": true
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "__banner_preferred_supplier",
+          "action": "setVisible",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "rule-calc-vat",
+      "name": "Calculate Price with VAT",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "EstimatedPrice",
+          "operator": "isNotEmpty"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "PriceWithVat",
+          "action": "setExpression",
+          "value": "ROUND([EstimatedPrice] * (1 + [VatPercent] / 100))"
+        }
+      ]
+    },
+    {
+      "id": "rule-calc-days",
+      "name": "Calculate Days to Due",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "DueDate",
+          "operator": "isNotEmpty"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "DaysToDue",
+          "action": "setExpression",
+          "value": "DATEDIFF([DueDate], @Today)"
+        }
+      ]
+    },
+    {
+      "id": "rule-create-approval-task",
+      "name": "Create approval task when submitted for approval",
+      "trigger": "onSave",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "Status",
+          "operator": "equals",
+          "value": "Pending approval"
+        },
+        {
+          "fieldInternalName": "Status",
+          "operator": "hasChanged"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "$form",
+          "action": "createItem",
+          "value": {
+            "target": {
+              "listId": "af9d10bf-1bfd-4a57-b902-51d39cd99887",
+              "listTitle": "Approval tasks"
+            },
+            "onlyOnNew": false,
+            "mappings": [
+              {
+                "column": "Title",
+                "columnType": "text",
+                "source": "static",
+                "value": "Approve: {Title}"
+              },
+              {
+                "column": "Request",
+                "columnType": "lookup",
+                "lookupListId": "ff0642bf-f90a-4d98-8e7f-c0ae1deddfc2",
+                "source": "savedItemId"
+              },
+              {
+                "column": "TaskStatus",
+                "columnType": "choice",
+                "source": "static",
+                "value": "Not Started"
+              },
+              {
+                "column": "TaskDueDate",
+                "columnType": "date",
+                "source": "field",
+                "value": "DueDate"
+              },
+              {
+                "column": "AssignedTo",
+                "columnType": "person",
+                "source": "field",
+                "value": "Approver"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+

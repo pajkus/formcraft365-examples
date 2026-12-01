@@ -1,0 +1,217 @@
+{
+  "version": "1.127.0",
+  "listTitle": "Invoices",
+  "i18nConfig": {
+    "defaultLocale": "en",
+    "enabledLocales": ["en"]
+  },
+  "displayLayout": "fullWidth",
+  "theme": {
+    "preset": "corporate-blue",
+    "brandColor": "#0F6CBD",
+    "cornerRadius": "rounded",
+    "sectionStyle": "card",
+    "headerAccent": true
+  },
+  "commandBarConfig": {
+    "enabled": true,
+    "showBack": true,
+    "showEdit": true,
+    "showSave": true,
+    "showCancel": true,
+    "showPrint": true,
+    "showDesigner": true
+  },
+  "variables": [
+    {
+      "id": "approver1Manager",
+      "name": "approver1Manager",
+      "label": "1st Approver's Manager",
+      "sourceType": "userProfile",
+      "userSource": "field",
+      "userField": "Approver1",
+      "profileProperty": "manager",
+      "managerLevel": 1
+    }
+  ],
+  "customButtons": [
+    {
+      "id": "btn-approve",
+      "label": "Approve",
+      "icon": "CheckmarkCircle",
+      "appearance": "primary",
+      "placements": ["commandBar"],
+      "showInModes": ["edit", "display"],
+      "conditionMatch": "all",
+      "conditions": [
+        { "fieldInternalName": "InvoiceStatus", "operator": "equals", "value": "1. Pending approval" }
+      ],
+      "confirmTitle": "Approve invoice {InvoiceNumber}",
+      "confirmMessage": "Approve invoice {InvoiceNumber} from {Title} ({AmountExclVat} {Currency})?",
+      "actions": [
+        { "type": "setValue", "fieldInternalName": "Approver1Decision", "value": "Approved" },
+        { "type": "setValue", "fieldInternalName": "InvoiceStatus", "value": "2. Pending approval" }
+      ],
+      "submitForm": true
+    },
+    {
+      "id": "btn-reject",
+      "label": "Reject",
+      "icon": "Warning",
+      "appearance": "secondary",
+      "placements": ["commandBar"],
+      "showInModes": ["edit"],
+      "conditionMatch": "all",
+      "conditions": [
+        { "fieldInternalName": "InvoiceStatus", "operator": "equals", "value": "1. Pending approval" }
+      ],
+      "actions": [
+        { "type": "setValue", "fieldInternalName": "Approver1Decision", "value": "Rejected" },
+        { "type": "setValue", "fieldInternalName": "InvoiceStatus", "value": "Rejected" }
+      ],
+      "submitForm": true
+    }
+  ],
+  "tabs": [
+    {
+      "id": "tab-invoice",
+      "title": "Invoice",
+      "icon": "Document",
+      "sections": [
+        {
+          "id": "sec-header",
+          "title": "Invoice Details",
+          "columns": 12,
+          "width": 8,
+          "fields": [
+            { "internalName": "InvoiceNumber", "colSpan": 4 },
+            { "internalName": "DueDate", "colSpan": 4 },
+            { "internalName": "InvoiceStatus", "colSpan": 4, "readOnly": true },
+            { "internalName": "Title", "label": "Supplier", "colSpan": 8 },
+            { "internalName": "AmountExclVat", "label": "Amount excl. VAT", "colSpan": 2 },
+            { "internalName": "Currency", "colSpan": 2 }
+          ]
+        },
+        {
+          "id": "sec-docs",
+          "title": "Invoice Documents & Preview",
+          "columns": 12,
+          "width": 4,
+          "fields": [
+            {
+              "internalName": "__rel_invoice_docs",
+              "fieldType": "relatedDocuments",
+              "label": "Invoice Documents",
+              "colSpan": 12,
+              "relatedDocumentsConfig": {
+                "libraryTitle": "InvoiceDocuments",
+                "lookupField": "InvoiceId",
+                "allowUpload": true,
+                "enableSearch": true
+              }
+            },
+            {
+              "internalName": "__doc_preview",
+              "fieldType": "documentPreview",
+              "label": "Document Preview",
+              "colSpan": 12,
+              "documentPreviewConfig": {
+                "source": "relatedDocuments",
+                "relatedWidgetName": "__rel_invoice_docs",
+                "height": 420
+              }
+            }
+          ]
+        },
+        {
+          "id": "sec-posting",
+          "title": "Posting & Approval",
+          "columns": 12,
+          "width": 8,
+          "fields": [
+            { "internalName": "CostCenter", "colSpan": 6 },
+            { "internalName": "CostType", "colSpan": 6 },
+            { "internalName": "Source", "colSpan": 6 },
+            { "internalName": "Approver1", "colSpan": 6 },
+            { "internalName": "Approver2", "colSpan": 6 },
+            { "internalName": "RejectionReason", "colSpan": 12 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tab-tasks",
+      "title": "Approval Tasks",
+      "icon": "TaskListSquareLtr",
+      "sections": [
+        {
+          "id": "sec-tasks",
+          "title": "Linked SharePoint Tasks",
+          "columns": 12,
+          "fields": [
+            {
+              "internalName": "__rel_tasks",
+              "fieldType": "relatedItems",
+              "label": "Approval Tasks",
+              "colSpan": 12,
+              "relatedItemsConfig": {
+                "listTitle": "InvoiceTasks",
+                "lookupField": "InvoiceId",
+                "columns": ["Title", "AssignedTo", "Status", "PercentComplete", "DueDate"]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule-require-posting",
+      "name": "Require Cost Type & Source during 1st approval",
+      "trigger": "onChange",
+      "conditionMatch": "all",
+      "conditions": [
+        { "fieldInternalName": "InvoiceStatus", "operator": "equals", "value": "1. Pending approval" }
+      ],
+      "actions": [
+        { "type": "require", "target": "CostType" },
+        { "type": "require", "target": "Source" }
+      ]
+    },
+    {
+      "id": "rule-rejection-reason",
+      "name": "Show & require rejection reason when rejected",
+      "trigger": "onChange",
+      "conditionMatch": "all",
+      "conditions": [
+        { "fieldInternalName": "InvoiceStatus", "operator": "equals", "value": "Rejected" }
+      ],
+      "actions": [
+        { "type": "show", "target": "RejectionReason" },
+        { "type": "require", "target": "RejectionReason" }
+      ]
+    },
+    {
+      "id": "rule-create-task-stage2",
+      "name": "Create 2nd-level approval task on save (no Power Automate)",
+      "trigger": "onSave",
+      "conditionMatch": "all",
+      "conditions": [
+        { "fieldInternalName": "InvoiceStatus", "operator": "equals", "value": "2. Pending approval" }
+      ],
+      "actions": [
+        {
+          "type": "createItem",
+          "listTitle": "InvoiceTasks",
+          "fieldMappings": [
+            { "targetField": "Title", "value": "Approve invoice {InvoiceNumber} ({Title})" },
+            { "targetField": "AssignedTo", "value": "{Approver2}" },
+            { "targetField": "Status", "value": "Not Started" },
+            { "targetField": "PercentComplete", "value": "0" }
+          ]
+        }
+      ]
+    }
+  ]
+}
