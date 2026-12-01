@@ -21,6 +21,24 @@
   },
   "customButtons": [
     {
+      "id": "btn-submit-proposal",
+      "label": "Send to Shift Lead",
+      "icon": "Send",
+      "appearance": "primary",
+      "placements": ["commandBar"],
+      "showInModes": ["display", "edit"],
+      "writeMode": "quickUpdate",
+      "conditionMatch": "all",
+      "conditions": [
+        { "fieldInternalName": "Stage", "operator": "equals", "value": "Submitted" }
+      ],
+      "confirmTitle": "Send to Shift Lead",
+      "confirmMessage": "Submit KAIZEN \"{Title}\" for Shift Lead assessment?",
+      "actions": [
+        { "type": "setValue", "fieldInternalName": "Stage", "value": "Shift Lead Review" }
+      ]
+    },
+    {
       "id": "btn-submit-shift",
       "label": "Send to Dept Manager",
       "icon": "Send",
@@ -39,8 +57,45 @@
       ]
     },
     {
+      "id": "btn-send-hse",
+      "label": "Send to HSE & Quality",
+      "icon": "ShieldCheckmark",
+      "appearance": "primary",
+      "placements": ["commandBar"],
+      "showInModes": ["display", "edit"],
+      "writeMode": "quickUpdate",
+      "conditionMatch": "all",
+      "conditions": [
+        { "fieldInternalName": "Stage", "operator": "equals", "value": "Dept Manager" }
+      ],
+      "confirmTitle": "Send to HSE, Quality & Engineering",
+      "confirmMessage": "Route \"{Title}\" to HSE, Quality, and Engineering sign-off?",
+      "actions": [
+        { "type": "setValue", "fieldInternalName": "Stage", "value": "HSE & Quality" }
+      ]
+    },
+    {
+      "id": "btn-mark-implemented",
+      "label": "Mark Implemented",
+      "icon": "CheckmarkCircle",
+      "appearance": "primary",
+      "placements": ["commandBar"],
+      "showInModes": ["display", "edit"],
+      "writeMode": "quickUpdate",
+      "conditionMatch": "all",
+      "conditions": [
+        { "fieldInternalName": "Stage", "operator": "equals", "value": "HSE & Quality" }
+      ],
+      "confirmTitle": "Confirm Implementation",
+      "confirmMessage": "Mark \"{Title}\" as implemented and route to KAIZEN Committee?",
+      "actions": [
+        { "type": "setValue", "fieldInternalName": "EngineeringCompleted", "value": true },
+        { "type": "setValue", "fieldInternalName": "Stage", "value": "Implemented" }
+      ]
+    },
+    {
       "id": "btn-approve-reward",
-      "label": "Approve Reward",
+      "label": "Approve Reward & Close",
       "icon": "Trophy",
       "appearance": "primary",
       "placements": ["commandBar"],
@@ -50,9 +105,10 @@
       "conditions": [
         { "fieldInternalName": "Stage", "operator": "equals", "value": "Implemented" }
       ],
-      "confirmTitle": "Approve KAIZEN Reward",
-      "confirmMessage": "Approve reward for \"{Title}\" (Score: {TotalScore} pts) and send to HR?",
+      "confirmTitle": "Approve KAIZEN Reward & Close",
+      "confirmMessage": "Approve reward for \"{Title}\" (Score: {TotalScore}) and send to HR Payroll?",
       "actions": [
+        { "type": "setValue", "fieldInternalName": "CommitteeChecked", "value": true },
         { "type": "setValue", "fieldInternalName": "RewardApproved", "value": true },
         { "type": "setValue", "fieldInternalName": "Stage", "value": "Rewarded & Closed" }
       ]
@@ -66,7 +122,7 @@
       "sections": [
         {
           "id": "sec-lifecycle",
-          "title": "KAIZEN Approval Workflow (7 Legacy InfoPath Roles → 5 Clean Tabs)",
+          "title": "KAIZEN Approval Workflow (9 Legacy InfoPath Role Sections → 5 Clean Tabs)",
           "columns": 1,
           "collapsible": false,
           "fields": [
@@ -100,7 +156,18 @@
               "bannerConfig": {
                 "intent": "success",
                 "title": "High-Impact KAIZEN (Annual Hard Savings: {HardSavings})",
-                "content": "Annual savings exceed $1,000 — eligible for Committee bonus reward and priority implementation."
+                "content": "Annual savings exceed $1,000 (legacy 20,000 CZK threshold) — eligible for Committee bonus reward and priority implementation."
+              }
+            },
+            {
+              "internalName": "__banner_closed",
+              "fieldType": "banner",
+              "colSpan": 12,
+              "defaultVisible": false,
+              "bannerConfig": {
+                "intent": "info",
+                "title": "KAIZEN Closed & Locked for Audit",
+                "content": "Financial savings, scoring rubric, and reward amount are locked read-only once the KAIZEN reaches Rewarded & Closed."
               }
             }
           ]
@@ -180,6 +247,8 @@
               "options": ["Submitted", "Shift Lead Review", "Dept Manager", "HSE & Quality", "Implemented", "Rewarded & Closed"],
               "colSpan": 3
             },
+            { "internalName": "TeamName", "customLabel": "Team Name", "fieldType": "text", "colSpan": 6 },
+            { "internalName": "Attachments", "customLabel": "Scanned Form & Photos (replaces InfoPath file attachments)", "fieldType": "attachments", "colSpan": 6 },
             {
               "internalName": "TeamMembers",
               "customLabel": "Innovators / Team (replaces 6 hardcoded InfoPath rows)",
@@ -195,7 +264,8 @@
               }
             },
             { "internalName": "PlanCurrentState", "customLabel": "PLAN — Current State", "fieldType": "multiline", "colSpan": 6, "defaultRequired": true },
-            { "internalName": "DoProposedSolution", "customLabel": "DO — Proposed Solution", "fieldType": "multiline", "colSpan": 6, "defaultRequired": true }
+            { "internalName": "DoProposedSolution", "customLabel": "DO — Proposed Solution", "fieldType": "multiline", "colSpan": 6, "defaultRequired": true },
+            { "internalName": "ProposalNotes", "customLabel": "Author / Proposal Notes", "fieldType": "multiline", "colSpan": 12 }
           ]
         }
       ]
@@ -207,21 +277,45 @@
       "sections": [
         {
           "id": "sec-shift",
-          "title": "WCM Pillars, Cost & Savings Assessment",
+          "title": "WCM Pillars (All 10), Area, Cost & Savings Assessment",
           "columns": 3,
           "fields": [
             {
               "internalName": "WcmPillars",
-              "customLabel": "WCM Pillars",
+              "customLabel": "WCM Pillars (Multi-Select — replaces 10 InfoPath checkboxes)",
               "fieldType": "choice",
-              "options": ["S (Safety)", "QC (Quality)", "EEM", "WO (Workplace Org)", "AM (Autonomous Maint.)", "PM (Prof. Maint.)", "L&CS (Logistics)", "E (Environment)"],
+              "options": [
+                "S (Safety)",
+                "QC (Quality)",
+                "EEM (Early Equipment Mgmt)",
+                "WO (Workplace Org)",
+                "PD (People Dev.)",
+                "L/CS (Logistics and Customer Service)",
+                "AM (Autonomous Maint.)",
+                "PM (Professional Maint.)",
+                "EPM (Early Product Mgmt)",
+                "E (Environment)"
+              ],
               "colSpan": 12
             },
             { "internalName": "CostCenter", "customLabel": "Cost Center", "fieldType": "text", "colSpan": 4 },
-            { "internalName": "LossType", "customLabel": "Loss Type", "fieldType": "choice", "options": ["Downtime", "Scrap / Rework", "Motion / Ergonomics", "Material / Energy", "Setup / Changeover"], "colSpan": 4 },
+            {
+              "internalName": "Area",
+              "customLabel": "Production Area",
+              "fieldType": "choice",
+              "options": ["Assembly", "Machining", "Logistics", "Maintenance", "Quality Lab", "Administration"],
+              "colSpan": 4
+            },
+            {
+              "internalName": "LossType",
+              "customLabel": "Loss Type",
+              "fieldType": "choice",
+              "options": ["Downtime", "Scrap / Rework", "Motion / Ergonomics", "Material / Energy", "Setup / Changeover"],
+              "colSpan": 4
+            },
             { "internalName": "ImplementationCost", "customLabel": "Implementation Cost (USD)", "fieldType": "number", "colSpan": 4, "displayFormat": { "number": { "decimals": 0, "thousandsSeparator": true, "suffix": " USD" } } },
-            { "internalName": "HardSavings", "customLabel": "Hard Savings (USD/yr)", "fieldType": "number", "colSpan": 6, "displayFormat": { "number": { "decimals": 0, "thousandsSeparator": true, "suffix": " USD" } } },
-            { "internalName": "SoftSavings", "customLabel": "Soft Savings (USD/yr)", "fieldType": "number", "colSpan": 6, "displayFormat": { "number": { "decimals": 0, "thousandsSeparator": true, "suffix": " USD" } } },
+            { "internalName": "HardSavings", "customLabel": "Hard Savings (USD/yr)", "fieldType": "number", "colSpan": 4, "displayFormat": { "number": { "decimals": 0, "thousandsSeparator": true, "suffix": " USD" } } },
+            { "internalName": "SoftSavings", "customLabel": "Soft Savings (USD/yr)", "fieldType": "number", "colSpan": 4, "displayFormat": { "number": { "decimals": 0, "thousandsSeparator": true, "suffix": " USD" } } },
             { "internalName": "ShiftLeadNotes", "customLabel": "Shift Lead Notes", "fieldType": "multiline", "colSpan": 12 }
           ]
         }
@@ -234,11 +328,13 @@
       "sections": [
         {
           "id": "sec-dept",
-          "title": "Implementation & Change Management",
+          "title": "Implementation Decision & Change Management",
           "columns": 2,
           "fields": [
             { "internalName": "ImplementationDecision", "customLabel": "Implementation Decision", "fieldType": "choice", "options": ["Approve for Implementation", "Needs Revision", "Reject"], "colSpan": 6 },
+            { "internalName": "CanAuthorImplement", "customLabel": "Can Innovator Implement Directly?", "fieldType": "boolean", "colSpan": 6 },
             { "internalName": "ChangeMgmtRequired", "customLabel": "Requires Change Management?", "fieldType": "boolean", "colSpan": 6 },
+            { "internalName": "ChangeMgmtOwner", "customLabel": "Change Management Owner", "fieldType": "user", "colSpan": 6, "defaultVisible": false },
             { "internalName": "ImplementedBy", "customLabel": "Assigned Implementer", "fieldType": "user", "colSpan": 6 },
             { "internalName": "TargetCompletionDate", "customLabel": "Target Completion Date", "fieldType": "date", "colSpan": 6 },
             { "internalName": "DeptManagerNotes", "customLabel": "Department Manager Notes", "fieldType": "multiline", "colSpan": 12 }
@@ -252,16 +348,33 @@
       "icon": "ShieldCheckmark",
       "sections": [
         {
-          "id": "sec-hse",
-          "title": "HSE, Quality & Engineering Sign-off",
+          "id": "sec-hse-only",
+          "title": "HSE Manager Review (Workplace Safety)",
           "columns": 2,
           "fields": [
             { "internalName": "SafetyImpact", "customLabel": "Impacts Workplace Safety (HSE)?", "fieldType": "boolean", "colSpan": 6 },
-            { "internalName": "HseApproved", "customLabel": "HSE Manager Sign-off", "fieldType": "boolean", "colSpan": 6 },
+            { "internalName": "HseApproved", "customLabel": "HSE Manager Sign-off", "fieldType": "boolean", "colSpan": 6, "defaultVisible": false },
+            { "internalName": "HseNotes", "customLabel": "HSE Manager Notes", "fieldType": "multiline", "colSpan": 12, "defaultVisible": false }
+          ]
+        },
+        {
+          "id": "sec-quality-only",
+          "title": "Quality Manager Review",
+          "columns": 2,
+          "fields": [
             { "internalName": "QualityImpact", "customLabel": "Impacts Product Quality?", "fieldType": "boolean", "colSpan": 6 },
-            { "internalName": "QualityApproved", "customLabel": "Quality Manager Sign-off", "fieldType": "boolean", "colSpan": 6 },
+            { "internalName": "QualityApproved", "customLabel": "Quality Manager Sign-off", "fieldType": "boolean", "colSpan": 6, "defaultVisible": false },
+            { "internalName": "QualityNotes", "customLabel": "Quality Manager Notes", "fieldType": "multiline", "colSpan": 12, "defaultVisible": false }
+          ]
+        },
+        {
+          "id": "sec-eng-only",
+          "title": "Engineering Implementation Confirmation",
+          "columns": 2,
+          "fields": [
             { "internalName": "EngineeringCompleted", "customLabel": "Engineering Confirmed Implemented", "fieldType": "boolean", "colSpan": 6 },
-            { "internalName": "CompletedDate", "customLabel": "Completion Date", "fieldType": "date", "colSpan": 6 }
+            { "internalName": "CompletedDate", "customLabel": "Completion Date", "fieldType": "date", "colSpan": 6 },
+            { "internalName": "EngineeringNotes", "customLabel": "Engineering Notes", "fieldType": "multiline", "colSpan": 12 }
           ]
         }
       ]
@@ -272,17 +385,38 @@
       "icon": "Trophy",
       "sections": [
         {
+          "id": "sec-committee",
+          "title": "KAIZEN Committee Review & Bonus Decision",
+          "columns": 3,
+          "fields": [
+            { "internalName": "CommitteeChecked", "customLabel": "KAIZEN Verified by Committee", "fieldType": "boolean", "colSpan": 4 },
+            { "internalName": "RewardApproved", "customLabel": "Pay Bonus Reward?", "fieldType": "boolean", "colSpan": 4 },
+            { "internalName": "CommitteeDate", "customLabel": "Committee Decision Date", "fieldType": "date", "colSpan": 4 },
+            { "internalName": "RewardAmount", "customLabel": "Reward Amount (USD)", "fieldType": "number", "colSpan": 4, "displayFormat": { "number": { "decimals": 0, "thousandsSeparator": true, "suffix": " USD" } } },
+            { "internalName": "CommitteeNotes", "customLabel": "Committee Notes", "fieldType": "multiline", "colSpan": 8 }
+          ]
+        },
+        {
           "id": "sec-scoring",
-          "title": "KAIZEN Scoring (A + B + C) & HR Payout",
+          "title": "Author Acknowledgement & Scoring Rubric (A + B + C)",
           "columns": 4,
           "fields": [
+            { "internalName": "AuthorInformed", "customLabel": "Innovator Informed of Decision", "fieldType": "boolean", "colSpan": 12 },
             { "internalName": "ScoreA", "customLabel": "A — Implementation (0–10)", "fieldType": "number", "colSpan": 3 },
             { "internalName": "ScoreB", "customLabel": "B — Safety / Quality (0–10)", "fieldType": "number", "colSpan": 3 },
             { "internalName": "ScoreC", "customLabel": "C — Savings Impact (0–10)", "fieldType": "number", "colSpan": 3 },
             { "internalName": "TotalScore", "customLabel": "Total Score", "fieldType": "number", "colSpan": 3, "defaultReadOnly": true, "displayFormat": { "number": { "decimals": 0, "suffix": " pts" } } },
-            { "internalName": "RewardApproved", "customLabel": "Pay Bonus Reward?", "fieldType": "boolean", "colSpan": 4 },
-            { "internalName": "RewardAmount", "customLabel": "Reward Amount (USD)", "fieldType": "number", "colSpan": 4, "displayFormat": { "number": { "decimals": 0, "thousandsSeparator": true, "suffix": " USD" } } },
-            { "internalName": "HrPayrollPaid", "customLabel": "HR: Paid in Payroll", "fieldType": "boolean", "colSpan": 4 }
+            { "internalName": "ScoringNotes", "customLabel": "Scoring & Feedback Notes", "fieldType": "multiline", "colSpan": 12 }
+          ]
+        },
+        {
+          "id": "sec-hr",
+          "title": "HR Payroll & Points Payout",
+          "columns": 2,
+          "fields": [
+            { "internalName": "HrPointsCredited", "customLabel": "HR: Points Credited to Account", "fieldType": "boolean", "colSpan": 6 },
+            { "internalName": "HrPayrollPaid", "customLabel": "HR: Bonus Paid in Payroll", "fieldType": "boolean", "colSpan": 6 },
+            { "internalName": "HrNotes", "customLabel": "HR Notes", "fieldType": "multiline", "colSpan": 12 }
           ]
         }
       ]
@@ -316,6 +450,45 @@
       ]
     },
     {
+      "id": "rule-change-mgmt-owner",
+      "name": "Show & require Change Management Owner when Change Mgmt is required",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        { "fieldInternalName": "ChangeMgmtRequired", "operator": "equals", "value": true }
+      ],
+      "actions": [
+        { "action": "setVisible", "targetFieldInternalName": "ChangeMgmtOwner", "value": true },
+        { "action": "setRequired", "targetFieldInternalName": "ChangeMgmtOwner", "value": true }
+      ]
+    },
+    {
+      "id": "rule-hse-impact",
+      "name": "Show HSE Manager sign-off & notes when Safety Impact is checked",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        { "fieldInternalName": "SafetyImpact", "operator": "equals", "value": true }
+      ],
+      "actions": [
+        { "action": "setVisible", "targetFieldInternalName": "HseApproved", "value": true },
+        { "action": "setVisible", "targetFieldInternalName": "HseNotes", "value": true }
+      ]
+    },
+    {
+      "id": "rule-quality-impact",
+      "name": "Show Quality Manager sign-off & notes when Quality Impact is checked",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        { "fieldInternalName": "QualityImpact", "operator": "equals", "value": true }
+      ],
+      "actions": [
+        { "action": "setVisible", "targetFieldInternalName": "QualityApproved", "value": true },
+        { "action": "setVisible", "targetFieldInternalName": "QualityNotes", "value": true }
+      ]
+    },
+    {
       "id": "rule-reward-amount",
       "name": "Require Reward Amount when Bonus Reward is approved",
       "trigger": "always",
@@ -325,6 +498,24 @@
       ],
       "actions": [
         { "action": "setRequired", "targetFieldInternalName": "RewardAmount", "value": true }
+      ]
+    },
+    {
+      "id": "rule-lock-closed",
+      "name": "Show closed audit banner and lock financial/scoring fields when Rewarded & Closed",
+      "trigger": "always",
+      "matchType": "all",
+      "conditions": [
+        { "fieldInternalName": "Stage", "operator": "equals", "value": "Rewarded & Closed" }
+      ],
+      "actions": [
+        { "action": "setVisible", "targetFieldInternalName": "__banner_closed", "value": true },
+        { "action": "setReadOnly", "targetFieldInternalName": "KaizenType", "value": true },
+        { "action": "setReadOnly", "targetFieldInternalName": "HardSavings", "value": true },
+        { "action": "setReadOnly", "targetFieldInternalName": "RewardAmount", "value": true },
+        { "action": "setReadOnly", "targetFieldInternalName": "ScoreA", "value": true },
+        { "action": "setReadOnly", "targetFieldInternalName": "ScoreB", "value": true },
+        { "action": "setReadOnly", "targetFieldInternalName": "ScoreC", "value": true }
       ]
     }
   ]
