@@ -75,7 +75,7 @@ Browse live SharePoint Online screenshots, column schemas, and ready-to-import c
 
 - **100% client-side SPFx:** Served from your SharePoint App Catalog; form configs live in `SiteAssets/FormCustomizer/<listId>/` with automatic **Storage Lock**.
 - **Community Edition:** Free forever (up to 2 lists per site, 2 tabs, 3 rules, 5 templates) — download directly from [Releases](https://github.com/pajkus/formcraft365-examples/releases/latest).
-- **Pro Edition:** **Flat annual Site / Tenant / Enterprise licensing (pricing on request)** (unlimited users, sites, lists, and forms; offline licensing — forms never stop working).
+- **Pro Edition:** **Site License ($390 / year)** for 1 site, or **Tenant / Enterprise licensing (on request)** for unlimited sites &amp; users (offline licensing — forms never stop working).
 
 ## License
 
