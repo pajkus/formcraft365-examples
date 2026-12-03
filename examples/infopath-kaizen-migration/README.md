@@ -1,5 +1,7 @@
 # Real-World InfoPath `.xsn` → FormCraft 365 Migration (KAIZEN Continuous Improvement)
 
+[![Watch the 2-Minute Real 2012 InfoPath Migration Walkthrough](https://img.youtube.com/vi/XCOIEV3M6jU/maxresdefault.jpg)](https://youtu.be/XCOIEV3M6jU)
+
 A real production **2012 InfoPath 2010/2013 `.xsn` template** (90 schema fields, 112 KB single XSL view with 142 `xsl:if` conditional blocks, and **9 color-coded role sections stacked on one giant scrolling page**) modernized into a clean **FormCraft 365** native SharePoint Online SPFx form.
 
 > **Edition note:** Because this enterprise KAIZEN form uses **5 role-based tabs**, **7 WHEN/THEN rules**, and a **custom Teal brand theme**, it requires **FormCraft 365 Pro** (or the free **[30-day Pro Trial](https://formcraft365.com/infopath-alternative?utm_source=github&utm_medium=readme&utm_campaign=infopath_kaizen#start)**). Simpler forms (up to 2 tabs, 3 rules, 2 lists per site) run free forever in **Community Edition**.
