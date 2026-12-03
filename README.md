@@ -2,10 +2,10 @@
 
 Real-world **SharePoint Online** form configurations (JSON), 1-command demo provisioning scripts, InfoPath / SharePoint 2013 migration guides, and the **FormCraft 365** SPFx package — running **100% inside your Microsoft 365 tenant** with zero Power Apps licenses and zero external cloud backend.
 
-[![Watch the 2-minute FormCraft 365 Walkthrough](https://img.youtube.com/vi/z0jloNleq4I/maxresdefault.jpg)](https://youtu.be/z0jloNleq4I)
+[![Watch the 2-Minute Real 2012 InfoPath .xsn → SharePoint Modern Migration](https://img.youtube.com/vi/XCOIEV3M6jU/maxresdefault.jpg)](https://youtu.be/XCOIEV3M6jU)
 
 > 📦 **Direct `.sppkg` download (no form, SHA-256 verified):** **[GitHub Releases → `v1.127.3`](https://github.com/pajkus/formcraft365-examples/releases/latest)** *(Community Edition runs free forever on up to 2 lists per site — no license key required)*  
-> 🚀 **Need unlimited lists, Step Wizard, Cascading Lookups & AI Assistant?** **[Request a 30-day Pro Trial](https://formcraft365.com/?utm_source=github&utm_medium=repo&utm_campaign=examples#start)** · 📖 **[Documentation](https://docs.formcraft365.com/en/?utm_source=github&utm_medium=repo&utm_campaign=examples)** · 🎬 **[AI Assistant Demo (2 min)](https://youtu.be/kVW_EVpYq3k)**
+> 🚀 **Need unlimited lists, Step Wizard, Cascading Lookups & AI Assistant?** **[Request a 30-day Pro Trial](https://formcraft365.com/?utm_source=github&utm_medium=repo&utm_campaign=examples#start)** · 📖 **[Documentation](https://docs.formcraft365.com/en/?utm_source=github&utm_medium=repo&utm_campaign=examples)** · 🎬 **[Product Overview (2 min)](https://youtu.be/z0jloNleq4I)** · 🤖 **[AI Assistant Demo (2 min)](https://youtu.be/kVW_EVpYq3k)**
 
 ---
 
