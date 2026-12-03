@@ -10,7 +10,7 @@ description: >-
 # FormCraft 365 Form Designer
 
 Generates a valid **FormCraft 365 `FormConfig` JSON** (new form or targeted modification) matching the user's SharePoint list columns.
-Written against FormCraft 365 **1.128.0** (only place the version appears). References are generated from the product code, see "Maintaining".
+Written against FormCraft 365 **1.128.1** (only place the version appears). References are generated from the product code, see "Maintaining".
 
 ## Quick start
 
@@ -167,4 +167,4 @@ If the user has a legacy InfoPath `.xsn` template (no InfoPath Designer required
 
 ## Source & Updates
 
-This public skill is auto-generated from the FormCraft 365 **v1.128.0** product schema and published at [github.com/pajkus/formcraft365-examples/tree/main/skills/formcraft365-form-designer](https://github.com/pajkus/formcraft365-examples/tree/main/skills/formcraft365-form-designer).
+This public skill is auto-generated from the FormCraft 365 **v1.128.1** product schema and published at [github.com/pajkus/formcraft365-examples/tree/main/skills/formcraft365-form-designer](https://github.com/pajkus/formcraft365-examples/tree/main/skills/formcraft365-form-designer).
