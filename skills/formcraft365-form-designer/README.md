@@ -1,8 +1,8 @@
-# FormCraft 365 Form Designer — AI Agent Skill (v1.128.1)
+# FormCraft 365 Form Designer — AI Agent Skill (v1.134.0)
 
 An open-source **AI Agent Skill** (compatible with **Claude Code**, **Cursor**, **Google Antigravity**, **OpenAI Codex**, and **GitHub Copilot**) that teaches your AI assistant the exact **FormCraft 365 `FormConfig` JSON schema** — including all widgets, 12-column grids, Tabs, Step Wizard, Repeating Tables, 1:N Related Items/Documents, WHEN/THEN rules, safe expressions, custom buttons, and SharePoint 2013 / InfoPath migrations.
 
-> **Always up to date:** This skill is generated automatically from the FormCraft 365 **v1.128.1** product schema on every release.
+> **Always up to date:** This skill is generated automatically from the FormCraft 365 **v1.134.0** product schema on every release.
 
 ---
 
@@ -46,7 +46,7 @@ See a complete **Before / After** example in [`examples/infopath-kaizen-migratio
 
 - [`SKILL.md`](SKILL.md) — Core instructions, decision checklist, Community vs. Pro limits, and strict JSON rules
 - [`references/examples.md`](references/examples.md) — 5 complete validated `FormConfig` examples
-- [`references/schema.md`](references/schema.md) — Complete `FormConfig` schema reference (auto-generated from FormCraft 365 v1.128.1)
+- [`references/schema.md`](references/schema.md) — Complete `FormConfig` schema reference (auto-generated from FormCraft 365 v1.134.0)
 - [`references/fields-and-widgets.md`](references/fields-and-widgets.md) — Every SharePoint column type & FormCraft widget card
 - [`references/rules-and-expressions.md`](references/rules-and-expressions.md) — WHEN/THEN rules, operators, tokens (`@Me`, `@Today`), and safe expressions
 - [`references/buttons-and-settings.md`](references/buttons-and-settings.md) — Custom toolbar buttons, `quickUpdate`, `openForm`, Step Wizard, and branding

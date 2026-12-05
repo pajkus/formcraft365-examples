@@ -10,7 +10,7 @@ description: >-
 # FormCraft 365 Form Designer
 
 Generates a valid **FormCraft 365 `FormConfig` JSON** (new form or targeted modification) matching the user's SharePoint list columns.
-Written against FormCraft 365 **1.128.1** (only place the version appears). References are generated from the product code, see "Maintaining".
+Written against FormCraft 365 **1.134.0** (only place the version appears). References are generated from the product code, see "Maintaining".
 
 ## Quick start
 
@@ -84,7 +84,7 @@ CRITICAL: Output must be 100% valid raw JSON. Never use comments, ellipsis (...)
 
 ## Structure
 - The hierarchy is tabs -> sections -> fields. The form needs at least one tab; each tab needs at least one section.
-- Every id must be unique within its kind. Fields bind to a SharePoint column through internalName; virtual widgets (textBlock, spacer, kpi, banner and similar) use a unique made-up internalName and a fieldType.
+- Every id must be unique within its kind. Fields bind to a SharePoint column through internalName; virtual widgets (textBlock, spacer, kpi, banner, decision and similar) use a unique made-up internalName and a fieldType.
 - Group related fields into sections with a short title; use several tabs only when the form is long or has clearly separate phases.
 - Add only what the user asked for. Do not add rules, scripts, buttons or widgets that were not requested.
 
@@ -108,9 +108,10 @@ CRITICAL: Output must be 100% valid raw JSON. Never use comments, ellipsis (...)
 - Operator hasChanged (field changed during this edit) is allowed only in rules with trigger onSave, on real fields, and never has a value.
 - Use setExpression (an expression with [Field] references) for calculated or derived values; use setValue only for fixed values.
 - Use scripts only when the user explicitly asks for a script or the behaviour cannot be done with rules and expressions. Never add scripts on your own initiative.
-- A rule has matchType (all or any), conditions[] and actions[]; for (A and B) or C use conditionGroups[] + groupMatchType. Rule targets are a column internalName, "section:<sectionId>" or "tab:<tabId>"; they must refer to existing ids.
+- A rule has matchType (all or any), conditions[] and actions[]; for (A and B) or C use conditionGroups[] + groupMatchType (custom buttons take the same conditionGroups[] + groupMatchType for display conditions). Rule targets are a column internalName, "section:<sectionId>" or "tab:<tabId>"; they must refer to existing ids.
 - Special condition fields: $formMode (new, edit or display) tests the form mode; $userGroups tests membership of the current user in SharePoint groups.
 - Tokens: @Me is the current user and @Today is today's date (YYYY-MM-DD). They work in rule conditions, in the setValue action of RULES (the value "@Me" or "@Today"; for people fields @Me yields the current user) and in expressions. Custom button actions do not resolve tokens: a button setValue writes the literal text, so use btnaction-setExpression there. Use setExpression for calculated values.
+- Button dialog and writes: customButtons[].inputs[] (comment, person, choice, date) add fields to the click dialog; read them as [$input.key], setValue "$input.key" or mapping source input. Button actions createItem / updateItem (Pro) write to another list right away when submitForm is false (also in Display mode); awaitResult waits for the request status.
 - To compare two fields (for example Start Date greaterThan End Date) put the other field in the condition as compareToField instead of value; allowed for equals, notEquals, greaterThan, lessThan, same kind of fields (date, number, text/choice). Do not create helper columns for this.
 - Do not create rules that contradict each other or loop (rule A sets a field that rule B uses to set it back).
 
@@ -167,4 +168,4 @@ If the user has a legacy InfoPath `.xsn` template (no InfoPath Designer required
 
 ## Source & Updates
 
-This public skill is auto-generated from the FormCraft 365 **v1.128.1** product schema and published at [github.com/pajkus/formcraft365-examples/tree/main/skills/formcraft365-form-designer](https://github.com/pajkus/formcraft365-examples/tree/main/skills/formcraft365-form-designer).
+This public skill is auto-generated from the FormCraft 365 **v1.134.0** product schema and published at [github.com/pajkus/formcraft365-examples/tree/main/skills/formcraft365-form-designer](https://github.com/pajkus/formcraft365-examples/tree/main/skills/formcraft365-form-designer).
