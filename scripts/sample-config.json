@@ -1,0 +1,683 @@
+{
+  "version": "1.0.0",
+  "listTitle": "Požadavky na IT vybavení a licence",
+  "displayLayout": "dialog",
+  "dialogMaxWidth": 960,
+  "tabs": [
+    {
+      "id": "general-tab",
+      "title": "Obecné informace",
+      "sections": [
+        {
+          "id": "sec-basic",
+          "title": "Základní údaje",
+          "columns": 2,
+          "fields": [
+            {
+              "internalName": "Title",
+              "customLabel": "Název požadavku",
+              "description": "Stručný a výstižný název",
+              "fieldType": "text",
+              "colSpan": 6,
+              "placeholder": "např. Nový notebook pro vývojáře",
+              "defaultRequired": true
+            },
+            {
+              "internalName": "RequestType",
+              "customLabel": "Typ požadavku",
+              "description": "Kategorie IT požadavku",
+              "fieldType": "choice",
+              "options": [
+                "Hardware",
+                "Software",
+                "Přístupová práva",
+                "Školení"
+              ],
+              "colSpan": 6,
+              "defaultValue": "Hardware"
+            },
+            {
+              "internalName": "Priority",
+              "customLabel": "Priorita",
+              "fieldType": "choice",
+              "options": [
+                "Nízká",
+                "Střední",
+                "Vysoká",
+                "Kritická"
+              ],
+              "colSpan": 6,
+              "defaultValue": "Střední"
+            },
+            {
+              "internalName": "Status",
+              "customLabel": "Stav schválení",
+              "description": "Změnou na 'Zamítnuto' se aktivuje pole pro důvod",
+              "fieldType": "choice",
+              "options": [
+                "Nové",
+                "Ke schválení",
+                "Schváleno",
+                "Zamítnuto"
+              ],
+              "colSpan": 6,
+              "defaultValue": "Nové"
+            },
+            {
+              "internalName": "DueDate",
+              "customLabel": "Požadovaný termín dodání",
+              "description": "Datum, do kdy je potřeba požadavek realizovat",
+              "fieldType": "date",
+              "colSpan": 6
+            },
+            {
+              "internalName": "AssignedTo",
+              "customLabel": "Řešitel (People Picker)",
+              "description": "Uživatel odpovědný za vyřešení požadavku",
+              "fieldType": "user",
+              "peopleConfig": {
+                "allowMultiple": false,
+                "principalType": [
+                  "User"
+                ]
+              },
+              "colSpan": 6
+            },
+            {
+              "internalName": "ApproverOne",
+              "customLabel": "Approver 1 (manager of the assignee)",
+              "fieldType": "user",
+              "peopleConfig": {
+                "allowMultiple": false,
+                "principalType": [
+                  "User"
+                ]
+              },
+              "colSpan": 6
+            },
+            {
+              "internalName": "HandOverTo",
+              "customLabel": "Hand over to (cleared after save)",
+              "fieldType": "user",
+              "peopleConfig": {
+                "allowMultiple": false,
+                "principalType": [
+                  "User"
+                ]
+              },
+              "colSpan": 6
+            },
+            {
+              "internalName": "Category",
+              "customLabel": "Kategorie (Term Store)",
+              "description": "Zatřídění do firemní taxonomie",
+              "fieldType": "taxonomy",
+              "taxonomyConfig": {
+                "termSetId": "term-it-root",
+                "allowMultiple": false
+              },
+              "colSpan": 6
+            },
+            {
+              "internalName": "Region",
+              "customLabel": "Kraj (Rodičovský lookup)",
+              "description": "Vyberte kraj pro kaskádové zúžení okresů",
+              "fieldType": "lookup",
+              "lookupConfig": {
+                "lookupListId": "regions",
+                "lookupField": "Title"
+              },
+              "colSpan": 6
+            },
+            {
+              "internalName": "District",
+              "customLabel": "Okres (Kaskádový lookup)",
+              "description": "Dynamicky filtrováno podle vybraného kraje",
+              "fieldType": "lookup",
+              "lookupConfig": {
+                "lookupListId": "districts",
+                "lookupField": "Title",
+                "dependsOnField": "Region",
+                "filterByField": "RegionId"
+              },
+              "colSpan": 6
+            },
+            {
+              "internalName": "BusinessCase",
+              "customLabel": "Business case (rich text)",
+              "description": "Multiline column with formatted text",
+              "fieldType": "multiline",
+              "fieldProps": {
+                "richText": true
+              },
+              "colSpan": 12
+            },
+            {
+              "internalName": "Attachments",
+              "customLabel": "Přílohy požadavku",
+              "description": "Připojte soubory, specifikace nebo cenové nabídky",
+              "fieldType": "attachments",
+              "colSpan": 12
+            },
+            {
+              "internalName": "RelatedContracts",
+              "customLabel": "Related documents",
+              "fieldType": "relatedDocuments",
+              "colSpan": 12,
+              "relatedDocumentsConfig": {
+                "libraryId": "contracts-library-guid",
+                "libraryTitle": "Contracts",
+                "mappingMode": "folder",
+                "sourceKeyField": "@itemId",
+                "viewFields": [
+                  "name",
+                  "size"
+                ],
+                "allowUpload": true,
+                "allowDisplayView": true,
+                "allowDelete": false
+              }
+            },
+            {
+              "internalName": "ContractPreview",
+              "customLabel": "Document preview",
+              "fieldType": "documentPreview",
+              "colSpan": 12,
+              "documentPreviewConfig": {
+                "sourceFieldId": "RelatedContracts",
+                "height": 480,
+                "selection": "firstOrClick"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approval-tab",
+      "title": "Schvalování",
+      "sections": [
+        {
+          "id": "sec-approval",
+          "title": "Vyjádření schvalovatele",
+          "columns": 1,
+          "fields": [
+            {
+              "internalName": "LinkedTask",
+              "customLabel": "Linked task",
+              "description": "Task closed after approval (Update item action demo)",
+              "fieldType": "lookup",
+              "lookupConfig": {
+                "lookupListId": "tasks-list-guid",
+                "lookupField": "Title"
+              },
+              "colSpan": 12
+            },
+            {
+              "internalName": "ApproverNotes",
+              "customLabel": "Důvod zamítnutí",
+              "description": "Vyplňte podrobné odůvodnění pro žadatele",
+              "fieldType": "multiline",
+              "colSpan": 12,
+              "placeholder": "Uveďte konkrétní důvody, proč byl požadavek zamítnut...",
+              "defaultVisible": false,
+              "defaultRequired": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule-1",
+      "name": "Zobrazit a vyžadovat důvod zamítnutí pouze při stavu Zamítnuto",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "Status",
+          "operator": "equals",
+          "value": "Zamítnuto"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "ApproverNotes",
+          "action": "setVisible",
+          "value": true
+        },
+        {
+          "targetFieldInternalName": "ApproverNotes",
+          "action": "setRequired",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "rule-2",
+      "name": "Zamknout pole Typ při stavu Schváleno",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "Status",
+          "operator": "equals",
+          "value": "Schváleno"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "RequestType",
+          "action": "setReadOnly",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "rule-var-1",
+      "name": "Schvalovatel (proměnná IsApprover) vidí poznámky schvalovatele",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "var:IsApprover",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "ApproverNotes",
+          "action": "setVisible",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "rule-var-2",
+      "name": "Při načtení předvyplnit řešitele z proměnné ApproverPerson",
+      "trigger": "onLoad",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "$formMode",
+          "operator": "equals",
+          "value": "new"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "AssignedTo",
+          "action": "setValue",
+          "value": "@var:ApproverPerson"
+        }
+      ]
+    },
+    {
+      "id": "rule-var-3",
+      "name": "Bez aktivních schvalovatelů (proměnná na pozadí) zamknout stav",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "var:ActiveApprovers",
+          "operator": "equals",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "Status",
+          "action": "setReadOnly",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "rule-var-4",
+      "name": "Při načtení oznámit schvalovatele financí a jeho limit (odvozené proměnné)",
+      "trigger": "onLoad",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "var:ApproverLimit",
+          "operator": "greaterThan",
+          "value": 100000
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "$form",
+          "action": "showNotification",
+          "id": "var-derived-note",
+          "value": "Schvalovatel {var:ApproverPerson} ({var:ApproverDepartment}) schvaluje do {var:ApproverLimit}.",
+          "severity": "info"
+        }
+      ]
+    },
+    {
+      "id": "rule-var-profile",
+      "name": "Save the manager of the assignee as Approver 1",
+      "trigger": "onSave",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "var:AssigneeManager",
+          "operator": "isNotEmpty"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "ApproverOne",
+          "action": "setValue",
+          "value": "@var:AssigneeManager"
+        }
+      ]
+    },
+    {
+      "id": "rule-field-copy",
+      "name": "Hand over: copy HandOverTo to Approver 1, then clear it",
+      "trigger": "onSave",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "HandOverTo",
+          "operator": "isNotEmpty"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "ApproverOne",
+          "action": "setValue",
+          "value": "@field:HandOverTo"
+        },
+        {
+          "targetFieldInternalName": "HandOverTo",
+          "action": "setValue",
+          "value": null
+        }
+      ]
+    },
+    {
+      "id": "rule-create-task",
+      "name": "Create a task for the new request",
+      "trigger": "onSave",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "Title",
+          "operator": "isNotEmpty"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "$form",
+          "action": "createItem",
+          "value": {
+            "target": {
+              "listId": "tasks-list-guid",
+              "listTitle": "Tasks"
+            },
+            "onlyOnNew": true,
+            "mappings": [
+              {
+                "column": "Title",
+                "columnType": "text",
+                "source": "static",
+                "value": "Review {Title}"
+              },
+              {
+                "column": "AssignedTo",
+                "columnType": "person",
+                "source": "me"
+              },
+              {
+                "column": "DueDate",
+                "columnType": "date",
+                "source": "today"
+              },
+              {
+                "column": "Priority",
+                "columnType": "choice",
+                "source": "static",
+                "value": "High"
+              },
+              {
+                "column": "RequestId",
+                "columnType": "lookup",
+                "source": "savedItemId",
+                "lookupListId": "projects-list-guid"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "rule-update-task",
+      "name": "Close the linked task after approval",
+      "trigger": "onSave",
+      "matchType": "all",
+      "conditions": [
+        {
+          "fieldInternalName": "Status",
+          "operator": "equals",
+          "value": "Schváleno"
+        }
+      ],
+      "actions": [
+        {
+          "targetFieldInternalName": "$form",
+          "action": "updateItem",
+          "value": {
+            "target": {
+              "listId": "tasks-list-guid",
+              "listTitle": "Tasks"
+            },
+            "itemId": {
+              "source": "field",
+              "value": "LinkedTask",
+              "lookupListId": "tasks-list-guid"
+            },
+            "mappings": [
+              {
+                "column": "Priority",
+                "columnType": "choice",
+                "source": "static",
+                "value": "Low"
+              },
+              {
+                "column": "Description",
+                "columnType": "note",
+                "source": "static",
+                "value": "Closed after approval of {Title}"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "customButtons": [
+    {
+      "id": "btn-finance-only",
+      "label": "Finance approver only",
+      "showInModes": [
+        "edit"
+      ],
+      "placement": "header",
+      "appearance": "secondary",
+      "conditions": [
+        {
+          "fieldInternalName": "var:ApproverPerson",
+          "operator": "equals",
+          "value": "@Me"
+        }
+      ],
+      "actions": [],
+      "submitForm": false
+    },
+    {
+      "id": "btn-take-approver",
+      "label": "Assign finance approver",
+      "showInModes": [
+        "edit"
+      ],
+      "placement": "header",
+      "appearance": "secondary",
+      "actions": [
+        {
+          "type": "setFieldValue",
+          "fieldInternalName": "AssignedTo",
+          "value": "@var:ApproverPerson"
+        }
+      ],
+      "submitForm": false
+    }
+  ],
+  "variables": [
+    {
+      "id": "var-is-approver",
+      "name": "IsApprover",
+      "label": "Je schvalovatel",
+      "source": {
+        "listId": "approvers-list-guid",
+        "listTitle": "Schvalovatelé (Approvers)"
+      },
+      "filter": {
+        "logicalOperator": "and",
+        "conditions": [
+          {
+            "field": "Approver",
+            "operator": "eq",
+            "valueSource": "token",
+            "token": "me"
+          },
+          {
+            "field": "Active",
+            "operator": "eq",
+            "valueSource": "static",
+            "value": true
+          }
+        ]
+      },
+      "result": "exists",
+      "waitBeforeOpen": true
+    },
+    {
+      "id": "var-approver-person",
+      "name": "ApproverPerson",
+      "label": "Schvalovatel financí",
+      "source": {
+        "listId": "approvers-list-guid",
+        "listTitle": "Schvalovatelé (Approvers)"
+      },
+      "filter": {
+        "logicalOperator": "and",
+        "conditions": [
+          {
+            "field": "Department",
+            "operator": "eq",
+            "valueSource": "static",
+            "value": "Finance"
+          }
+        ]
+      },
+      "result": "value",
+      "column": "Approver",
+      "valueType": "person",
+      "waitBeforeOpen": true
+    },
+    {
+      "id": "var-approver-limit",
+      "name": "ApproverLimit",
+      "label": "Limit schvalovatele financí",
+      "source": {
+        "listId": "approvers-list-guid",
+        "listTitle": "Schvalovatelé (Approvers)"
+      },
+      "filter": {
+        "logicalOperator": "and",
+        "conditions": [
+          {
+            "field": "Department",
+            "operator": "eq",
+            "valueSource": "static",
+            "value": "Finance"
+          }
+        ]
+      },
+      "result": "value",
+      "column": "ApprovalLimit",
+      "valueType": "number",
+      "waitBeforeOpen": true,
+      "fromVariable": "var-approver-person"
+    },
+    {
+      "id": "var-approver-dept",
+      "name": "ApproverDepartment",
+      "label": "Oddělení schvalovatele financí",
+      "source": {
+        "listId": "approvers-list-guid",
+        "listTitle": "Schvalovatelé (Approvers)"
+      },
+      "filter": {
+        "logicalOperator": "and",
+        "conditions": [
+          {
+            "field": "Department",
+            "operator": "eq",
+            "valueSource": "static",
+            "value": "Finance"
+          }
+        ]
+      },
+      "result": "value",
+      "column": "Department",
+      "valueType": "choice",
+      "waitBeforeOpen": true,
+      "fromVariable": "var-approver-person"
+    },
+    {
+      "id": "var-assignee-manager",
+      "name": "AssigneeManager",
+      "label": "Assignee manager",
+      "kind": "profile",
+      "profile": {
+        "person": {
+          "from": "field",
+          "field": "AssignedTo"
+        },
+        "property": "Manager",
+        "managerLevel": 1
+      },
+      "result": "value",
+      "valueType": "person",
+      "waitBeforeOpen": false
+    },
+    {
+      "id": "var-active-approvers",
+      "name": "ActiveApprovers",
+      "label": "Počet aktivních schvalovatelů",
+      "source": {
+        "listId": "approvers-list-guid",
+        "listTitle": "Schvalovatelé (Approvers)"
+      },
+      "filter": {
+        "logicalOperator": "and",
+        "conditions": [
+          {
+            "field": "Active",
+            "operator": "eq",
+            "valueSource": "static",
+            "value": true
+          }
+        ]
+      },
+      "result": "count",
+      "waitBeforeOpen": false
+    }
+  ],
+  "meta": {
+    "revision": "rev_1700000000000_abc1234",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "modifiedBy": "user@example.com"
+  }
+}

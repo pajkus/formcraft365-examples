@@ -54,7 +54,8 @@ Browse live SharePoint Online screenshots, column schemas, and ready-to-import c
 | **[`Deploy-FormCraftExample.ps1`](scripts/Deploy-FormCraftExample.ps1)** | **1-command demo setup:** automatically provisions all SharePoint lists, libraries, lookups, and columns needed for `invoice-approval`, `purchase-request`, or `it-helpdesk`. |
 | **[`Convert-InfoPathXsnForAI.ps1`](scripts/Convert-InfoPathXsnForAI.ps1)** | **Zero-InfoPath `.xsn` extractor:** unpacks any InfoPath `.xsn` CAB archive locally (no InfoPath Designer required), extracts `myschema.xsd` fields, view labels, and `xsl:if` logic — stripping internal URLs and item data — into a clean Markdown blueprint for the FormCraft 365 AI Assistant. |
 | **[`Export-SP2013FormForAI.ps1`](scripts/Export-SP2013FormForAI.ps1)** | Exports a legacy SharePoint list's **column schema, choices, and attached JSLink / custom scripts** (zero list item data!) into a clean Markdown prompt bundle for the FormCraft 365 AI Assistant. |
-| **[`Get-FormCraftInventory.ps1`](scripts/Get-FormCraftInventory.ps1)** | Optional tenant-wide SharePoint governance script that scans sites/lists and exports an inventory (CSV/JSON) of deployed FormCraft 365 forms and Storage Lock status. |
+| **[`Get-FormCraftInventory.ps1`](scripts/Get-FormCraftInventory.ps1)** | Optional tenant-wide SharePoint governance script that scans sites/lists and exports an inventory (CSV/JSON) of deployed FormCraft 365 forms and Storage Lock status. `sample-config.json` next to it is used by `-SelfTest`. |
+| **[`Manage-FormCustomizer.ps1`](scripts/Manage-FormCustomizer.ps1)** | Enables, disables or checks the FormCraft 365 forms on a list (`-Action Enable|Disable|Status`) across all its content types. Needs PnP.PowerShell and your own Entra ID app registration (`-ClientId`). |
 
 ### 4. AI Agent Skill for Claude Code, Cursor & Antigravity (`skills/`)
 
