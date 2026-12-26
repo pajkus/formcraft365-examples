@@ -10,7 +10,7 @@ description: >-
 # FormCraft 365 Form Designer
 
 Generates a valid **FormCraft 365 `FormConfig` JSON** (new form or targeted modification) matching the user's SharePoint list columns.
-Written against FormCraft 365 **1.198.6** (only place the version appears). References are generated from the product code, see "Maintaining".
+Written against FormCraft 365 **1.199.0** (only place the version appears). References are generated from the product code, see "Maintaining".
 
 ## Quick start
 
@@ -36,7 +36,7 @@ Written against FormCraft 365 **1.198.6** (only place the version appears). Refe
 - **Quick actions (1.52.0, only on request)**: one-click change of a few fields in Display/Edit = custom button with `writeMode: "quickUpdate"` (saves only changed fields at once, hidden in New mode; `submitForm` ignored; use `setExpression` for `@Me`/`@Today`). Links in a `textBlock`: markdown `[text](https://...)` or bare URL in `content`/`subtitle` (`[Field]` is URL-encoded; only http(s), mailto, tel, relative). Buttons `openForm` (`listId` GUID or title, `webUrl?`, `formMode` new|edit|display, `itemIdExpression` default `[ID]`, `target` dialog|newTab, `prefill: [{fieldInternalName, expression}]`) and `openUrl` (`url`, `target` newTab|self|dialog). Related Items `allowAddNew` opens "+ New" in a dialog with `foreignKeyField` prefilled.
 - **Pitfalls**: prefill covers text, note, number, boolean, choice (existing option), date, lookup ids, http(s) hyperlink; it ignores person, taxonomy, attachments, image, calculated and system fields and never overrides read-only or rule-forced fields, so hide the foreign-key field instead of locking it. Prefill via related items needs a GUID `targetListId`. A button/normal-form `setValue` does NOT resolve `@Me`/`@Today`, use `setExpression`. Many external sites refuse `openUrl` with `target: "dialog"` (framing).
 - **Fields outside the mode layout (1.52.1)**: rules, button conditions, expressions and `[Field]` placeholders may reference list columns that are not placed in the current mode's layout (e.g. a column only on the Edit tab used in a Display rule). Such columns are loaded from the item but never rendered or saved; the builder warns only if the column does not exist in the list. Do not add a hidden field just to make a rule work.
-- **Logic**: rules before expressions before scripts. Conditional show/require/readonly = rule; calculation = `setExpression`; approval = custom buttons (`setValue` + `submitForm`).
+- **Logic**: rules before expressions; custom JavaScript is not supported. Conditional show/require/readonly = rule; calculation = `setExpression`; approval = custom buttons (`setValue` + `submitForm`).
 - **Look**: `theme`, `formDensity`, `section appearance` only when asked or the user wants "modern/branded".
 - **Texts** in the user's language; omit `customLabel` unless the name must differ from the column title.
 
@@ -49,14 +49,14 @@ Community limits: **2 tabs, 3 rules, 1 list action, 2 forms (lists) per site**. 
 - `references/examples.md` - 5 complete valid configs (simple form, approval with rules/stepper/buttons, wizard, budget/order with repeatingTable/expressions/KPI/relatedItems/listActions, Display-mode detail with quickUpdate/openForm/openUrl/links/related "+ New"). **Start here for a new form.**
 - `references/schema.md` - every `FormConfig` property, enum and description (~45 KB; `modeLayouts.{new,edit,display}.tabs` references `FormTab[]` so the whole schema fits in one read).
 - `references/fields-and-widgets.md` - quick index + one card per field/widget type with example.
-- `references/rules-and-expressions.md` - quick index + rule actions, operators, triggers, expression functions, script `ctx`.
+- `references/rules-and-expressions.md` - quick index + rule actions, operators, triggers, expression functions.
 - `references/buttons-and-settings.md` - quick index + custom button actions, form settings (displayLayout, density, wizard, theme, listActions, listViewDialog, afterSave, modeLayouts).
 - `references/edit-operations.md` - modify-mode protocol (`{"operations": [...]}`): every operation with its fields (see "Edit operations" below).
 - `references/sp2013-migration.md` - hand-written guide for migrating SharePoint 2013 / on-prem forms, web parts and Nintex workflows (GUIDs, related widgets, workflow -> rules).
 
 ## Scope of what you may output
 
-- **Allowed top-level keys**: displayLayout, dialogMaxWidth, fullWidthMarginHorizontal, labelPosition, formDensity, requiredIndicator, showPrintButton, commandBarConfig, debugMode (leave off), afterSaveConfig, listActions, listViewDialog, wizard, theme, tabs, modeLayouts, rules, variables (Pro), scripts, customButtons, plus informational `version`, `listTitle`.
+- **Allowed top-level keys**: displayLayout, dialogMaxWidth, fullWidthMarginHorizontal, labelPosition, formDensity, requiredIndicator, showPrintButton, commandBarConfig, debugMode (leave off), afterSaveConfig, listActions, listViewDialog, wizard, theme, tabs, modeLayouts, rules, variables (Pro), customButtons, plus informational `version`, `listTitle`.
 - **Never output** `securityConfig`, `storageLock`, `i18nConfig`, `aiAssistant`, `savedAt` (the builder strips them and shows an "ignored" notice; in modify mode it restores the originals). Also do not output `meta`, `schemaVersion`. Do not create translations or password locks.
 - **`listColumnFormatting`** (list view column formats, Pro): do NOT generate it (the builder writes it straight into SharePoint views and it is excluded from the AI schema). In modify mode copy the existing `listColumnFormatting` object **verbatim** into your output, because the apply step replaces the whole config and does not merge it back.
 - `listActions` / `listViewDialog` are allowed; leave `hideDefault*` / `hiddenEditViewIds` to the designer.
@@ -86,7 +86,7 @@ CRITICAL: Output must be 100% valid raw JSON. Never use comments, ellipsis (...)
 - The hierarchy is tabs -> sections -> fields. The form needs at least one tab; each tab needs at least one section.
 - Every id must be unique within its kind. Fields bind to a SharePoint column through internalName; virtual widgets (textBlock, spacer, kpi, banner, decision and similar) use a unique made-up internalName and a fieldType.
 - Group related fields into sections with a short title; use several tabs only when the form is long or has clearly separate phases.
-- Add only what the user asked for. Do not add rules, scripts, buttons or widgets that were not requested.
+- Add only what the user asked for. Do not add rules, buttons or widgets that were not requested.
 
 ## Grid and colSpan cheat sheet
 - The grid has 12 units. Column widths (tabs[].columnLayout[].colSpan), section widths and field widths (fields[].colSpan) all use it.
@@ -103,11 +103,11 @@ CRITICAL: Output must be 100% valid raw JSON. Never use comments, ellipsis (...)
 - When included they are always readOnly (defaultReadOnly: true), and they belong in a separate section named History or Metadata, usually at the end of the form.
 - Never make a system column required and never write rules that set its value.
 
-## Rules, expressions and scripts
-- Prefer rules and expressions over scripts. Use a rule (rules[]) for visibility, required, read-only, collapse, banners, blocking save and fixed values depending on conditions.
+## Rules and expressions
+- Use a rule (rules[]) for visibility, required, read-only, collapse, banners, blocking save and fixed values depending on conditions.
 - Operator hasChanged (field changed during this edit) is allowed only in rules with trigger onSave, on real fields, and never has a value.
 - Use setExpression (an expression with [Field] references) for calculated or derived values; use setValue only for fixed values.
-- Use scripts only when the user explicitly asks for a script or the behaviour cannot be done with rules and expressions. Never add scripts on your own initiative.
+- FormCraft does not run custom JavaScript. Never generate scripts, callFunction actions or runScript list actions (they are rejected; old configs may still contain them). Use rules, expressions, variables and button actions; when the request cannot be done without a script, say so (askUser).
 - A rule has matchType (all or any), conditions[] and actions[]; for (A and B) or C use conditionGroups[] + groupMatchType (custom buttons take the same conditionGroups[] + groupMatchType for display conditions). Rule targets are a column internalName, "section:<sectionId>" or "tab:<tabId>"; they must refer to existing ids.
 - Special condition fields: $formMode (new, edit or display) tests the form mode; $userGroups tests membership of the current user in SharePoint groups.
 - Tokens: @Me is the current user and @Today is today's date (YYYY-MM-DD). They work in rule conditions, in the setValue action of RULES (the value "@Me" or "@Today"; for people fields @Me yields the current user) and in expressions. Custom button actions do not resolve tokens: a button setValue writes the literal text, so use btnaction-setExpression there. Use setExpression for calculated values.
@@ -138,7 +138,7 @@ CRITICAL: Output must be 100% valid raw JSON. Never use comments, ellipsis (...)
 The "Edit operations below" mentioned in the rules above. In modify mode the AI assistant returns `{"operations": [...], "summary": "...", "assumptions"?: [...]}` instead of a full config; operations run in order and only the changes are listed. The complete protocol (generated from the product, same text the builder sends to the AI) is in `references/edit-operations.md`. Summary:
 
 - **Layout** (all accept optional `layoutTarget`: `shared` | `new` | `edit` | `display`): `addTab`, `updateTab` (`tabId`, `patch`), `deleteTab`, `moveTab`, `addSection` (`tabId`, ...), `updateSection`, `deleteSection`, `moveSection`, `addField` (`sectionId`, `field`), `updateField` (`internalName`, `patch`), `removeField`, `moveField`, `insertWidget` (`sectionId`, `widgetType`, `<widget>Config`).
-- **Logic and look**: `addRule` / `updateRule` / `deleteRule`, `addButton` / `updateButton` / `deleteButton`, `updateScripts` (only when asked), `updateTheme`, `updateWizard`, `setFormSetting` (`patch` of top-level settings).
+- **Logic and look**: `addRule` / `updateRule` / `deleteRule`, `addButton` / `updateButton` / `deleteButton`, `updateTheme`, `updateWizard`, `setFormSetting` (`patch` of top-level settings).
 - **`askUser`** `{question, options?, allowFreeText?}`: only when the request is genuinely ambiguous (or a related list/library is missing from the context); then return ONLY askUser operations.
 - An element created with an explicit id (`addTab` with `id`, `sectionId`) can be referenced by later operations of the same batch. Already satisfied request: `{"operations": [], "summary": "..."}`. All explanations go into `summary` / `assumptions` (text outside the JSON is never shown). Not covered by operations (use full config in new mode): top-level `variables`.
 
@@ -168,4 +168,4 @@ If the user has a legacy InfoPath `.xsn` template (no InfoPath Designer required
 
 ## Source & Updates
 
-This public skill is auto-generated from the FormCraft 365 **v1.198.6** product schema and published at [github.com/pajkus/formcraft365-examples/tree/main/skills/formcraft365-form-designer](https://github.com/pajkus/formcraft365-examples/tree/main/skills/formcraft365-form-designer).
+This public skill is auto-generated from the FormCraft 365 **v1.199.0** product schema and published at [github.com/pajkus/formcraft365-examples/tree/main/skills/formcraft365-form-designer](https://github.com/pajkus/formcraft365-examples/tree/main/skills/formcraft365-form-designer).
