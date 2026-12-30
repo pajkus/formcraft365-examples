@@ -10,7 +10,7 @@ description: >-
 # FormCraft 365 Form Designer
 
 Generates a valid **FormCraft 365 `FormConfig` JSON** (new form or targeted modification) matching the user's SharePoint list columns.
-Written against FormCraft 365 **1.204.11** (only place the version appears). References are generated from the product code, see "Maintaining".
+Written against FormCraft 365 **1.204.13** (only place the version appears). References are generated from the product code, see "Maintaining".
 
 ## Quick start
 
@@ -116,7 +116,7 @@ CRITICAL: Output must be 100% valid raw JSON. Never use comments, ellipsis (...)
 - Do not create rules that contradict each other or loop (rule A sets a field that rule B uses to set it back).
 
 ## Texts
-- Write labels, titles, descriptions and messages in the language the user writes in, unless the user asks otherwise.
+- Language: write summary, assumptions, askUser questions and options and every NEW label, title, description and message in the language of the user request, even when the existing form or the column titles are in another language (unless the user asks otherwise). Do not translate existing texts.
 - Keep texts short. The form shows the SharePoint column title when customLabel is missing, so set customLabel only when the user wants a name different from the column's display name; otherwise omit it.
 
 ## Icons
@@ -168,4 +168,4 @@ If the user has a legacy InfoPath `.xsn` template (no InfoPath Designer required
 
 ## Source & Updates
 
-This public skill is auto-generated from the FormCraft 365 **v1.204.11** product schema and published at [github.com/pajkus/formcraft365-examples/tree/main/skills/formcraft365-form-designer](https://github.com/pajkus/formcraft365-examples/tree/main/skills/formcraft365-form-designer).
+This public skill is auto-generated from the FormCraft 365 **v1.204.13** product schema and published at [github.com/pajkus/formcraft365-examples/tree/main/skills/formcraft365-form-designer](https://github.com/pajkus/formcraft365-examples/tree/main/skills/formcraft365-form-designer).
